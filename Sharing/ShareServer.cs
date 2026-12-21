@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace MidiaViewer;
 
-internal sealed class ShareServer : IAsyncDisposable
+internal sealed partial class ShareServer : IAsyncDisposable
 {
     readonly WebApplication app;
     readonly Lan lan;
@@ -67,6 +67,7 @@ internal sealed class ShareServer : IAsyncDisposable
             if (catalog != current || catalog.Token.IsCancellationRequested) return Results.StatusCode(409);
             return Results.Json(page);
         });
+        MapSubtitles();
         app.MapMethods("/v1/{kind}/{version}/{id:int}", ["GET", "HEAD"], Serve);
         app.MapPost("/v1/sharing/stop", (HttpContext ctx) =>
         {

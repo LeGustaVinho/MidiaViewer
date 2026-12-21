@@ -74,10 +74,7 @@ class Video(private val context: Context, val s:Session, val m:Media) : SurfaceH
     private fun post(action:()->Unit) {
         main.post { if(active && generation==s.epoch) action() }
     }
-    override fun event(eventId:Int) {
-        if(eventId==MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) post {
-            loaded=true
-            duration=engine.getPropertyDouble("duration") ?: duration
+    private fun refreshTracks() {
             tracks=List(engine.getPropertyInt("track-list/count") ?: 0) {
                 val path="track-list/$it/"
                 val id=engine.getPropertyInt(path+"id") ?: it
@@ -85,9 +82,26 @@ class Video(private val context: Context, val s:Session, val m:Media) : SurfaceH
                     listOfNotNull(engine.getPropertyString(path+"title"),engine.getPropertyString(path+"lang"))
                         .joinToString(" · ").ifBlank { context.getString(R.string.track,id) })
             }
-            if (tracks.none { it.type=="video" }) { s.incompatible(m);return@post }
             audio=engine.getPropertyInt("aid") ?: -1
             sub=engine.getPropertyInt("sid") ?: -1
+    }
+    fun loadCaption(url:String,name:String) {
+        if(!active || generation!=s.epoch)return
+        engine.command(arrayOf("sub-add",url,"select",name))
+        refreshTracks()
+        main.postDelayed({
+            if(active && generation==s.epoch) {
+                refreshTracks()
+                if(tracks.none { it.type=="sub" && it.label.startsWith(name) }) s.message=R.string.cap_error_load
+            }
+        }, 1200)
+    }
+    override fun event(eventId:Int) {
+        if(eventId==MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED) post {
+            loaded=true
+            duration=engine.getPropertyDouble("duration") ?: duration
+            refreshTracks()
+            if (tracks.none { it.type=="video" }) { s.incompatible(m);return@post }
             speed(s.speed);volume(s.volume)
             if (s.resume>0) seek(s.resume)
             pause(shouldPause || s.paused || s.panel.isNotEmpty())

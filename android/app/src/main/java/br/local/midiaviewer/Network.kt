@@ -71,6 +71,18 @@ object Stream {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val thumbJobs = Dispatchers.IO.limitedParallelism(4)
     fun clear() { thumbs.evictAll(); client.dispatcher.cancelAll() }
+    private val captions = client.newBuilder().readTimeout(25, TimeUnit.SECONDS).build()
+    suspend fun caption(url:String, post:Boolean=false):JSONObject = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url(url)
+        if (post) request.post(ByteArray(0).toRequestBody())
+        captions.newCall(request.build()).execute().use { response ->
+            if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
+            if (response.code==204) return@withContext JSONObject()
+            val body = response.body?.source() ?: throw IOException()
+            if (body.request(1024L*1024+1)) throw IOException()
+            JSONObject(body.readUtf8())
+        }
+    }
     suspend fun stopSharing(base:String, version:String):Int = withContext(Dispatchers.IO) {
         val request = Request.Builder().url("$base/v1/sharing/stop")
             .header("X-MidiaViewer-Version", version)

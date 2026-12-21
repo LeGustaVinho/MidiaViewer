@@ -73,6 +73,7 @@ public partial class MainWindow : Window
         Closing += (_, _) =>
         {
             closing = true;
+            captionLifetime.Cancel();
             ShutdownWifi();
             if (preferences == null) prefs.Save();
             scan?.Cancel();

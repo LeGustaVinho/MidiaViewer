@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="activate_focused_button" xml:space="preserve"><value>Activar el botón seleccionado</value></data>
   <data name="always_on_top_shift_f" xml:space="preserve"><value>Siempre visible  ·  Shift + F</value></data>
-  <data name="any_device_on_the_local_network_can" xml:space="preserve"><value>Cualquier dispositivo de la red local puede leer los archivos y dejar de compartirlos sin contraseña. Los filtros del PC no limitan el acceso.</value></data>
+  <data name="any_device_on_the_local_network_can" xml:space="preserve"><value>Cualquier dispositivo de la red local puede leer archivos, descargar modelos, generar subtítulos y detener el uso compartido sin contraseña. Los filtros del PC no limitan el acceso.</value></data>
   <data name="application" xml:space="preserve"><value>Aplicación</value></data>
   <data name="apply_filters" xml:space="preserve"><value>Aplicar filtros</value></data>
   <data name="apply_filters_ctrl_s" xml:space="preserve"><value>Aplicar filtros    Ctrl + S</value></data>
@@ -315,4 +315,56 @@
   <data name="one_item" xml:space="preserve"><value>1 elemento</value></data>
   <data name="one_file" xml:space="preserve"><value>1 archivo</value></data>
   <data name="of_one_file" xml:space="preserve"><value>{0:N0} de 1 archivo</value></data>
+  <data name="cap_create" xml:space="preserve"><value>Generar o traducir</value></data>
+  <data name="cap_source" xml:space="preserve"><value>Origen del subtítulo</value></data>
+  <data name="cap_external" xml:space="preserve"><value>Elegir otro SRT…</value></data>
+  <data name="cap_from" xml:space="preserve"><value>Idioma de origen</value></data>
+  <data name="cap_to" xml:space="preserve"><value>Idioma del subtítulo</value></data>
+  <data name="cap_original" xml:space="preserve"><value>Mantener idioma original</value></data>
+  <data name="cap_auto" xml:space="preserve"><value>Detectar automáticamente</value></data>
+  <data name="cap_begin" xml:space="preserve"><value>Generar subtítulos</value></data>
+  <data name="cap_local" xml:space="preserve"><value>El PC guarda el SRT junto al vídeo y descarga los modelos necesarios en el primer uso. Después funciona sin conexión.</value></data>
+  <data name="cap_queued" xml:space="preserve"><value>Esperando al PC…</value></data>
+  <data name="cap_checking" xml:space="preserve"><value>Verificando modelos…</value></data>
+  <data name="cap_speech_download" xml:space="preserve"><value>Descargando Whisper · 488 MB</value></data>
+  <data name="cap_translation_download" xml:space="preserve"><value>Descargando MADLAD · 1,67 GB</value></data>
+  <data name="cap_speech" xml:space="preserve"><value>Transcribiendo audio</value></data>
+  <data name="cap_extract" xml:space="preserve"><value>Leyendo subtítulos…</value></data>
+  <data name="cap_translate" xml:space="preserve"><value>Traduciendo</value></data>
+  <data name="cap_quality" xml:space="preserve"><value>Calidad</value></data>
+  <data name="cap_high" xml:space="preserve"><value>Alta calidad</value></data>
+  <data name="cap_fast" xml:space="preserve"><value>Rápido</value></data>
+  <data name="cap_high_info" xml:space="preserve"><value>Revisión contextual con Qwen3. Para audio usa Whisper Large V3. Hasta 8,1 GB adicionales en el primer uso.</value></data>
+  <data name="cap_fast_info" xml:space="preserve"><value>Revisión básica. Para audio usa Whisper Small.</value></data>
+  <data name="cap_large_download" xml:space="preserve"><value>Descargando Whisper Large V3 · 3,1 GB</value></data>
+  <data name="cap_review_download" xml:space="preserve"><value>Descargando Qwen3 8B · 5 GB</value></data>
+  <data name="cap_context" xml:space="preserve"><value>Analizando el contexto y los términos frecuentes</value></data>
+  <data name="cap_semantic" xml:space="preserve"><value>Revisando el sentido del diálogo</value></data>
+  <data name="cap_retry_cpu" xml:space="preserve"><value>Reintentando con la CPU</value></data>
+  <data name="cap_speech_review" xml:space="preserve"><value>Revisando transcripción</value></data>
+  <data name="cap_translation_review" xml:space="preserve"><value>Revisando traducción</value></data>
+  <data name="cap_done" xml:space="preserve"><value>Subtítulos guardados en el PC</value></data>
+  <data name="cap_cancelled" xml:space="preserve"><value>Generación cancelada</value></data>
+  <data name="cap_error_empty" xml:space="preserve"><value>No se encontraron voces ni subtítulos. Prueba otro origen.</value></data>
+  <data name="cap_error_source" xml:space="preserve"><value>No se pudo leer el origen. Verifica el vídeo o el SRT en UTF-8.</value></data>
+  <data name="cap_error_download" xml:space="preserve"><value>Falló la descarga del modelo. Comprueba la conexión y el espacio en el PC e inténtalo de nuevo.</value></data>
+  <data name="cap_error_speech" xml:space="preserve"><value>Falló la transcripción. Comprueba la pista de audio y la memoria disponible.</value></data>
+  <data name="cap_error_translation" xml:space="preserve"><value>Falló la traducción. Comprueba el idioma y la memoria del PC.</value></data>
+  <data name="cap_error_cpu" xml:space="preserve"><value>La traducción requiere un PC con AVX2 y FMA.</value></data>
+  <data name="cap_error_save" xml:space="preserve"><value>No se pudo guardar. Comprueba el espacio y el permiso de escritura en la carpeta del vídeo.</value></data>
+  <data name="cap_error_server" xml:space="preserve"><value>Comprueba la conexión al PC e inténtalo de nuevo.</value></data>
+  <data name="cap_busy" xml:space="preserve"><value>Cola llena. Vuelve a intentarlo en unos instantes.</value></data>
+  <data name="cap_loading" xml:space="preserve"><value>Buscando pistas…</value></data>
+  <data name="cap_none" xml:space="preserve"><value>No hay audio ni subtítulos de texto compatibles.</value></data>
+  <data name="cap_search" xml:space="preserve"><value>Buscar idioma</value></data>
+  <data name="cap_load" xml:space="preserve"><value>Cargar subtítulos</value></data>
+  <data name="cap_error_load" xml:space="preserve"><value>Subtítulos guardados. Selecciona la pista en Subtítulos.</value></data>
+  <data name="cap_detect_text" xml:space="preserve"><value>La traducción detecta el idioma del texto.</value></data>
+  <data name="cap_reviewer" xml:space="preserve"><value>Revisión y traducción</value></data>
+  <data name="cap_deepseek_info" xml:space="preserve"><value>DeepSeek R1 8B local. Usa Whisper Large V3 para el audio. Hasta 8,1 GB en el primer uso.</value></data>
+  <data name="cap_deepseek_download" xml:space="preserve"><value>Descargando DeepSeek R1 8B · 5 GB</value></data>
+  <data name="cap_cli_info" xml:space="preserve"><value>Whisper procesa el audio en el PC. Al iniciar, la CLI recibe diálogos y traducciones en texto y puede enviarlos al proveedor. Usa la cuenta y la cuota de la CLI solo para esta tarea.</value></data>
+  <data name="cap_cli_fallback" xml:space="preserve"><value>La CLI no terminó la revisión. Se guardó la versión local.</value></data>
+  <data name="cap_codex" xml:space="preserve"><value>Revisando y traduciendo con Codex CLI</value></data>
+  <data name="cap_antigravity" xml:space="preserve"><value>Revisando y traduciendo con Antigravity CLI</value></data>
 </root>

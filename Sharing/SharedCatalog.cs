@@ -7,6 +7,7 @@ namespace MidiaViewer;
 internal sealed class SharedCatalog : IDisposable
 {
     public string Id { get; } = Guid.NewGuid().ToString("N");
+    internal readonly Dictionary<string,(int Video, CaptionJob Job)> Captions = new();
     readonly object gate = new();
     readonly List<(Entry file, Details metadata)> ready = [];
     readonly Channel<Entry[]> batches = Channel.CreateUnbounded<Entry[]>();

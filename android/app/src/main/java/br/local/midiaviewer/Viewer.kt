@@ -152,6 +152,7 @@ fun Viewer(s:Session,m:Media,activity:ComponentActivity){
             .background(Ink.copy(.9f),RoundedCornerShape(18.dp)).padding(18.dp),fontSize=20.sp)
     }
     if(s.panel=="options") Options(s,m,d,v)
+    if(v!=null && ready) Captions(s,m,v)
 }
 
 @Composable
@@ -185,6 +186,11 @@ fun Options(s:Session,m:Media,d:Display,v:Video?) {
                 for(type in listOf("audio","sub")){
                     val tracks=v.tracks.filter{it.type==type}
                     Text(if(type=="audio")stringResource(R.string.audio) else stringResource(R.string.subtitles),color=Dim)
+                    if(type=="sub") FilledTonalButton({s.panel="captions"},enabled=v.loaded){
+                        Icon(Icons.Rounded.Subtitles,null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.cap_create))
+                    }
                     if(tracks.isEmpty()) Text(stringResource(R.string.no_tracks_available))
                     else {
                         val options=(if(type=="sub")listOf(Track(type,-1,stringResource(R.string.disabled))) else emptyList())+tracks

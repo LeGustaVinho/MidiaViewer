@@ -1,8 +1,8 @@
 # MidiaViewer
 
-Browse photos, animated GIFs, and videos together on Windows. Open a folder, narrow it down with filters, and play the results as a slideshow. The optional Android companion lets you browse the same files over your local network while the originals stay on your PC.
+Browse photos, animated GIFs, and videos together on Windows. Filter a folder, play a slideshow, or generate and translate subtitles on your PC. The optional Android companion lets you browse the same files and request subtitles over your local network.
 
-[Quick start](#quick-start) · [Android setup](#stream-to-android) · [Controls](#controls) · [Formats](#media-formats) · [Troubleshooting](#troubleshooting) · [Build from source](#build-from-source)
+[Quick start](#quick-start) · [Subtitles](#generate-or-translate-subtitles) · [Android setup](#stream-to-android) · [Controls](#controls) · [Formats](#media-formats) · [Troubleshooting](#troubleshooting) · [Build from source](#build-from-source)
 
 <p align="center">
   <img src="docs/images/welcome.png" width="680" alt="MidiaViewer for Windows welcome screen with Open folder and Choose files actions">
@@ -57,10 +57,53 @@ Press `R` to shuffle and jump to another item. Each item appears once per cycle.
 - **Videos.** Drag the timeline to seek, step through individual frames, change speed from 0.25× to 4×, or select available audio and subtitle tracks.
 - **Slideshows.** Set the interval from 0.1 to 86,400 seconds per photo. Opening the gallery pauses the slideshow. Windows remembers separate video repeat settings for manual playback and slideshows. By default, manual playback loops and slideshows advance.
 
+## Generate or translate subtitles
+
+**Example.** To create English subtitles for a Chinese video, select the Chinese audio track, set **Source language** to Chinese (`zh`), and set **Subtitle language** to English (`en`). Keep **High quality** and **Qwen3** for local processing. The PC saves `Film.en.srt` next to `Film.mp4`.
+
+1. On Windows, open **Subtitles → Generate or translate** while playing a video. On Android, open **Options → Subtitles → Generate or translate** while connected to the sharing PC.
+2. Choose an audio track, a text track embedded in the video, or a matching UTF-8 SRT file. Windows also lets you browse for another SRT. For image subtitles such as PGS, use the audio track instead.
+3. Leave the source language on automatic or select the spoken language. The translator infers the language of text. Click **Subtitle language** to search by name or code, such as `pt` for Portuguese. Select a result to translate, or choose **Keep original language** for transcription or extraction.
+4. **High quality** is selected by default on both devices. Choose **Fast** for a shorter wait. Extracting an existing text track in its original language skips this choice.
+5. In high quality mode, choose **Review and translation**. Both Windows and Android offer Qwen3 and DeepSeek on the PC. Windows can also use an online CLI for one job.
+6. Select **Generate subtitles**. The PC handles one job at a time. Keep the Windows generation window open until the job finishes. Closing it cancels that job. For an Android request, keep the PC sharing the same library.
+
+### Save, reuse or compare subtitles
+
+The PC writes a UTF-8 SRT beside the video and loads it if the video is still open. Existing files are preserved. A second English version becomes `Film.en.2.srt`, so you can compare reviewers on the same scene. Text tracks keep their cue times. Styling may change.
+
+To reuse a file, choose a matching SRT such as `Film.srt` or `Film.en.srt` and select **Keep original language**. Windows also offers **Choose another SRT…**. Android lists files associated with the shared video. Both accept UTF-8 SRT files up to 16 MiB.
+
+### Choose a mode
+
+| Quality and reviewer | Audio transcription on the PC | Where review runs | Available from |
+| --- | --- | --- | --- |
+| High quality · Qwen3 (default) | Whisper Large V3 | Local | Windows and Android |
+| High quality · DeepSeek R1 | Whisper Large V3 | Local | Windows and Android |
+| High quality · Codex CLI or Antigravity CLI | Whisper Large V3 | [Online text review](#optional-online-review-on-windows) | Windows only, per job |
+| Fast | Whisper Small | Local basic checks | Windows and Android |
+
+**Planning for offline use.** Run a job with your chosen mode and language pair while connected. The PC downloads and verifies the required files in `%LOCALAPPDATA%\MidiaViewer\Models`. Allow about 8.1 GB for high quality audio with one local reviewer, plus 1.67 GB if text translation is needed. Switching to the other local reviewer adds about 5 GB. Extracting an embedded text track in its original language needs no AI models.
+
+The PC streams the selected audio track to the end, keeping up to five minutes of audio in memory. [Silero VAD](https://huggingface.co/ggml-org/whisper-vad) (0.9 MB) identifies speech and lets the app carry unfinished phrases into the next block. [Whisper](https://huggingface.co/ggerganov/whisper.cpp) detects the language from speech and transcribes short sections using Vulkan when available or CPU.
+
+- **High quality** uses Whisper Large V3 (3.10 GB) for speech. The PC releases the speech model before loading the selected local reviewer, [Qwen3 8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF) by default or [DeepSeek R1 0528 Qwen3 8B](https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF). Each Q4_K_M download is about 5.03 GB. The reviewer reads samples across the episode, then checks groups of lines against nearby dialogue and recurring terms. For Mandarin audio it can compare two readings and local pronunciation matches.
+- **Fast** uses Whisper Small (488 MB) for speech and skips the semantic reviewer. Both modes include the basic checks described below.
+
+If GPU review fails, the PC retries the remaining lines on CPU, which can be much slower. If the reviewer is unavailable or returns an invalid edit, the app keeps the available draft for those lines. The reviewer cannot change timestamps. If Large V3 is unavailable, the app tries Small.
+
+Review is automatic. Sections with low confidence, repeated phrases or gaps in detected speech get another recognition pass. For English, the app compares direct audio translation with the transcript for coverage and repetitions. Text translation uses [MADLAD-400](https://huggingface.co/google/madlad400-3b-mt) on the CPU (about 1.67 GB including the tokenizer, requires AVX2 and FMA). It checks adjacent lines together and keeps the individual drafts if the combined translation loses cue boundaries. Review adds processing time and can still miss quiet speech or mistranslate names and expressions.
+
+### Optional online review on Windows
+
+Choose [Codex CLI](https://developers.openai.com/codex/noninteractive/) or [Antigravity CLI](https://antigravity.google/docs/cli/reference/) explicitly for each job. Install the corresponding Windows executable (`codex.exe` or `agy.exe`) and sign in to the CLI first. The app checks the executable search path and the usual per-user install locations.
+
+Whisper still processes the audio on the PC. MidiaViewer passes batches of text, including alternate readings, surrounding dialogue and draft translations, to the selected CLI over standard input. The CLI can send the text to its provider using your account and quota. The app leaves file paths, filenames, timestamps, audio and video out of those requests. A failed CLI, timeout or invalid batch leaves the local draft intact. The Windows dialog reports that fallback. Android and the sharing API cannot select either CLI.
+
 ## Stream to Android
 
 > [!WARNING]
-> Use sharing only on a trusted network. MidiaViewer serves original files over unencrypted HTTP without a password. Any device on the same subnet can read or copy shared files and stop sharing. **Filters do not limit access.** Opening a folder includes its subfolders. Use `Ctrl+D` to select exactly what you want to share.
+> Use sharing only on a trusted network. MidiaViewer serves original files over unencrypted HTTP without a password. Any device with access can copy shared files, request subtitles and model downloads, create SRT files beside shared videos, and stop sharing. **Filters do not limit access.** Opening a folder includes its subfolders. Use `Ctrl+D` to select exactly what you want to share.
 
 1. Connect the Android device to Wi-Fi. The PC can use Wi-Fi or Ethernet. Both devices must be on the same IPv4 subnet, and Windows must use the **Private** network profile.
 2. Open the files on Windows. Click the Wi-Fi icon next to **Playlist** and confirm **Share over Wi-Fi**. Sharing is off each time you launch the app.
@@ -179,6 +222,11 @@ Both apps support **English, Portuguese, and Spanish**, with Portuguese as the f
 | A file is missing from the gallery | Clear filters and let the scan finish. Windows skips inaccessible folders and reparse points such as directory junctions. On Android, check the format and size limits above. |
 | A video keeps looping during a slideshow | Press `Shift+T` while the video plays in slideshow mode to turn off repeat for that mode. |
 | A large folder has blank thumbnails | Scroll to the items and allow time for decoding. Windows loads previews on demand and caches up to 160. Damaged files may have no preview. |
+| A subtitle file is missing from the list | Check its name, size and UTF-8 encoding. For `Film.mp4`, try `Film.en.srt`. Windows can also open a different SRT directly. |
+| The saved subtitles are in the spoken language | Choose the desired language under **Subtitle language**. **Source language** only identifies the input. |
+| Model download or SRT save fails | Check internet access and space on the Windows drive for model downloads. For SRT output, check write access and space in the video folder on the PC. |
+| Context review takes a long time | The PC may be sharing GPU memory with another application or retrying on the CPU. Choose **Fast** for a shorter run. |
+| Windows saved the local draft after a CLI request | Check that `codex.exe` or `agy.exe` is available to the Windows account running MidiaViewer. Verify sign-in and quota, then select the CLI again for a new job. |
 
 ## Build from source
 
@@ -188,7 +236,9 @@ Run the following PowerShell commands from the project root. The first build nee
 
 Use **Windows x64** and the **.NET 10 SDK**. The desktop app uses WPF, LibVLCSharp for playback, Magick.NET and XamlAnimatedGif for images, MediaInfo for metadata, and FFmpeg for video thumbnails.
 
-To run locally during development, use `dotnet run --project MidiaViewer.csproj`.
+Install stable Rust for x64 MSVC with the Visual C++ build tools. The publish script builds the local [Candle](https://github.com/huggingface/candle) translator with Cargo, publishes the LLamaSharp reviewer and verifies the pinned [FFmpeg 8.0.1 essentials build](https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1) and [pypinyin pronunciation data](https://pypi.org/project/pypinyin/0.55.0/). Python is unnecessary. Keep the entire `SubtitleTools` directory with the executable.
+
+For development, run `./Translation/Build.ps1` before `dotnet run --project MidiaViewer.csproj`. Repeat the script after changing either the Rust translator or the .NET reviewer.
 
 To publish the self-contained x64 Release package, close any running copy from the output folder and run the project script.
 
@@ -227,15 +277,49 @@ dotnet run --project tests/Smoke.csproj
 <details>
 <summary><strong>Desktop UI and local streaming tests</strong></summary>
 
-Generate synthetic media with a full FFmpeg installation. The smaller FFmpeg build bundled with MidiaViewer is intended for thumbnails. Replace the example path with your FFmpeg executable.
+Generate synthetic media with the full FFmpeg from the published package.
 
 ```powershell
-./tests/Fixtures.ps1 -FFmpeg "C:\ffmpeg\bin\ffmpeg.exe"
+./tests/Fixtures.ps1 -FFmpeg ".\dist\MidiaViewer\SubtitleTools\ffmpeg.exe"
 dotnet run --project tests/Smoke.csproj -- artifacts/sample --fixtures
 dotnet run --project tests/Smoke.csproj -- artifacts/sample --wifi
+./tests/CaptionFixtures.ps1
+dotnet run --project tests/Smoke.csproj -- artifacts/caption-sample --captions --models
+dotnet run --project tests/Smoke.csproj -- artifacts/caption-sample/long.mkv --coverage --pt
+```
+
+The caption fixture uses an installed English Windows voice. The coverage test checks a 65-minute video with long silences, speech crossing a buffer boundary and speech in the final seconds. Omit `--pt` for transcription only. Run `--captions` without `--models` to test file handling, the local API and simulated CLI subprocesses without downloading AI weights or contacting a CLI provider.
+
+To compare the local reviewers, use the same short video for both commands. The test uses a temporary copy and prints the resulting subtitles to the terminal. The default target is English. Add `--pt` for Portuguese or use `--fast` for a baseline with Whisper Small.
+
+```powershell
+dotnet run --project tests/Smoke.csproj -- "D:\Videos\clip.mp4" --compare
+dotnet run --project tests/Smoke.csproj -- "D:\Videos\clip.mp4" --compare --deepseek
 ```
 
 The `--wifi` test uses the loopback interface. To sample an existing collection, pass its folder path instead of `artifacts/sample` and omit both flags. The test samples up to three files per extension. Only fixture mode captures UI screenshots.
+
+</details>
+
+<details>
+<summary><strong>Subtitle test on a connected Android device</strong></summary>
+
+Generate the caption fixtures above. Connect one ARM64 device or emulator with USB debugging enabled. This test uses DeepSeek on the PC and may download models on first use. In one terminal, start the temporary subtitle server.
+
+```powershell
+dotnet run --project tests/Smoke.csproj -- artifacts/caption-sample --captions --phone
+```
+
+After `READY FOR CAPTION TEST`, run the following commands in a second terminal with Android platform tools on your path. The test requests a Portuguese translation and checks that the player selects the returned SRT.
+
+```powershell
+adb reverse tcp:48769 tcp:48769
+try {
+    .\android\gradlew.bat -p android connectedDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=br.local.midiaviewer.CaptionTest" "-Pandroid.testInstrumentationRunnerArguments.captions=true"
+} finally {
+    adb reverse --remove tcp:48769
+}
+```
 
 </details>
 

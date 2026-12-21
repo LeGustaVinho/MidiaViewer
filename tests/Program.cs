@@ -64,6 +64,8 @@ public static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if (Environment.GetEnvironmentVariable("MIDIA_TEST_CLI") == "fixture")
+            return CaptionTests.SimulateCli(args);
         var locale = args.FirstOrDefault(a => a.StartsWith("--culture="))?.Split('=')[1];
         if (locale != null)
         {
@@ -77,6 +79,10 @@ public static class Program
             Check(Ui.Text("open_folder") == expected, "locale " + locale);
         }
         CoreTests();
+        if (args.Contains("--coverage") || args.Contains("--compare"))
+            return CaptionTests.Coverage(Path.GetFullPath(args[0]), args).GetAwaiter().GetResult();
+        if (args.Contains("--captions"))
+            return CaptionTests.Run(Path.GetFullPath(args[0]),args.Contains("--models"),args.Contains("--phone")).GetAwaiter().GetResult();
         if (args.Contains("--device"))
             return WifiTests.Device(Path.GetFullPath(args[0])).GetAwaiter().GetResult();
         if (args.Contains("--wifi") || args.Contains("--emulator"))
@@ -462,9 +468,67 @@ public static class Program
                 var secondTrack = p.AudioTrackDescription.Last().Id;
                 ChooseOption(p.AudioTrackDescription.Length - 1);
                 await Until(() => p.AudioTrack == secondTrack, "select second audio");
-                Click("subMenu"); ChooseOption(1);
-                await Until(() => p.Spu >= 0, "enable embedded subtitles");
                 Click("subMenu"); ChooseOption(0);
+                var subtitleDialog = Field<CaptionWindow>("captions");
+                Button CaptionButton(string name) => (Button)subtitleDialog.FindName(name);
+                void CaptionClick(string name) => CaptionButton(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var choices = (ListBox)subtitleDialog.FindName("Choices");
+                var languageSearch = (TextBox)subtitleDialog.FindName("Search");
+                await Until(() => CaptionButton("StartButton").IsEnabled, "caption sources ready");
+                var high = (System.Windows.Controls.RadioButton)subtitleDialog.FindName("High");
+                var fast = (System.Windows.Controls.RadioButton)subtitleDialog.FindName("Fast");
+                Check(high.IsVisible && high.IsChecked == true, "high quality is the default for speech");
+                Check(CaptionButton("Reviewer").Content.ToString()!.Contains("Qwen"), "local reviewer by default");
+                CaptionClick("Reviewer");
+                Check(choices.Items.Count == 4, "local and opt-in CLI choices");
+                choices.SelectedIndex=2;
+                KeyAt(choices,Key.Enter);
+                Check(CaptionButton("Reviewer").Content.ToString()!.Contains("Codex") &&
+                    !((TextBlock)subtitleDialog.FindName("LocalInfo")).IsVisible, "CLI uses online disclosure");
+                fast.IsChecked = true;
+                Check(high.IsChecked == false && fast.IsChecked == true, "fast quality selectable");
+                high.IsChecked = true;
+                Check(CaptionButton("Reviewer").Content.ToString()!.Contains("Qwen"), "switching modes clears CLI consent");
+                CaptionClick("Reviewer");
+                choices.SelectedIndex=1;
+                KeyAt(choices,Key.Enter);
+                Check(CaptionButton("Reviewer").Content.ToString()!.Contains("DeepSeek"), "DeepSeek selectable");
+                CaptionClick("Target");
+                Check(choices.IsVisible && choices.Items.Count>400, "subtitle target languages visible");
+                if (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="pt")
+                {
+                    foreach (string query in new[] { "portugues", "PORTUGUÊS" })
+                    {
+                        languageSearch.Text=query;
+                        Check(choices.SelectedItem?.ToString()?.Contains("(pt)")==true, "Portuguese search: "+query);
+                    }
+                }
+                languageSearch.Text="pt";
+                KeyAt(languageSearch, Key.Enter);
+                Check(CaptionButton("Target").Content.ToString()!.Contains("(pt)"), "Portuguese selected by code");
+                CaptionClick("Origin");
+                languageSearch.Text="zh";
+                KeyAt(languageSearch, Key.Enter);
+                Check(CaptionButton("Origin").Content.ToString()!.Contains("(zh)"), "Chinese source selected");
+                CaptionClick("Target");
+                languageSearch.Text="es";
+                KeyAt(languageSearch, Key.Escape);
+                Check(CaptionButton("Target").Content.ToString()!.Contains("(pt)"), "cancel keeps previous language");
+                CaptionClick("Target");
+                choices.SelectedIndex=0;
+                KeyAt(choices,Key.Enter);
+                CaptionClick("Sources");
+                Check(choices.Items.Count>=3, "caption sources from both audio streams and text");
+                int originalTracks=p.SpuCount;
+                choices.SelectedIndex=2;
+                KeyAt(choices,Key.Enter);
+                Check(!high.IsVisible, "plain extraction skips model selection");
+                CaptionClick("StartButton");
+                await Until(() => p.SpuCount>originalTracks && p.Spu>=0, "load newly extracted SRT without restarting playback");
+                subtitleDialog.Close();
+                Click("subMenu"); ChooseOption(2);
+                await Until(() => p.Spu >= 0, "enable embedded subtitles");
+                Click("subMenu"); ChooseOption(1);
                 await Until(() => p.Spu == -1, "disable subtitles");
                 w.Width = 740; w.Height = 490;
                 await Task.Delay(200); CheckButtons();

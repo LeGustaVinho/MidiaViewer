@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="activate_focused_button" xml:space="preserve"><value>Acionar botão em foco</value></data>
   <data name="always_on_top_shift_f" xml:space="preserve"><value>Sempre no topo  ·  Shift + F</value></data>
-  <data name="any_device_on_the_local_network_can" xml:space="preserve"><value>Qualquer dispositivo da rede local pode ler as mídias e encerrar o compartilhamento sem senha. Os filtros do computador não limitam o acesso.</value></data>
+  <data name="any_device_on_the_local_network_can" xml:space="preserve"><value>Qualquer dispositivo da rede local pode ler mídias, iniciar downloads de modelos, gerar legendas e encerrar o compartilhamento sem senha. Os filtros do PC não limitam o acesso.</value></data>
   <data name="application" xml:space="preserve"><value>Aplicativo</value></data>
   <data name="apply_filters" xml:space="preserve"><value>Aplicar filtros</value></data>
   <data name="apply_filters_ctrl_s" xml:space="preserve"><value>Aplicar filtros    Ctrl + S</value></data>
@@ -315,4 +315,56 @@
   <data name="one_item" xml:space="preserve"><value>1 item</value></data>
   <data name="one_file" xml:space="preserve"><value>1 arquivo</value></data>
   <data name="of_one_file" xml:space="preserve"><value>{0:N0} de 1 arquivo</value></data>
+  <data name="cap_create" xml:space="preserve"><value>Gerar ou traduzir</value></data>
+  <data name="cap_source" xml:space="preserve"><value>Fonte da legenda</value></data>
+  <data name="cap_external" xml:space="preserve"><value>Escolher outro SRT…</value></data>
+  <data name="cap_from" xml:space="preserve"><value>Idioma de origem</value></data>
+  <data name="cap_to" xml:space="preserve"><value>Idioma da legenda</value></data>
+  <data name="cap_original" xml:space="preserve"><value>Manter idioma original</value></data>
+  <data name="cap_auto" xml:space="preserve"><value>Detectar automaticamente</value></data>
+  <data name="cap_begin" xml:space="preserve"><value>Gerar legenda</value></data>
+  <data name="cap_local" xml:space="preserve"><value>O PC salva o SRT ao lado do vídeo. No primeiro uso, baixa os modelos necessários. Depois funciona offline.</value></data>
+  <data name="cap_queued" xml:space="preserve"><value>Aguardando o PC…</value></data>
+  <data name="cap_checking" xml:space="preserve"><value>Verificando modelos…</value></data>
+  <data name="cap_speech_download" xml:space="preserve"><value>Baixando Whisper · 488 MB</value></data>
+  <data name="cap_translation_download" xml:space="preserve"><value>Baixando MADLAD · 1,67 GB</value></data>
+  <data name="cap_speech" xml:space="preserve"><value>Transcrevendo áudio</value></data>
+  <data name="cap_extract" xml:space="preserve"><value>Lendo legendas…</value></data>
+  <data name="cap_translate" xml:space="preserve"><value>Traduzindo</value></data>
+  <data name="cap_quality" xml:space="preserve"><value>Qualidade</value></data>
+  <data name="cap_high" xml:space="preserve"><value>Alta qualidade</value></data>
+  <data name="cap_fast" xml:space="preserve"><value>Rápido</value></data>
+  <data name="cap_high_info" xml:space="preserve"><value>Revisão de contexto com Qwen3. Para áudio, usa Whisper Large V3. Até 8,1 GB adicionais no primeiro uso.</value></data>
+  <data name="cap_fast_info" xml:space="preserve"><value>Revisão básica. Para áudio, usa Whisper Small.</value></data>
+  <data name="cap_large_download" xml:space="preserve"><value>Baixando Whisper Large V3 · 3,1 GB</value></data>
+  <data name="cap_review_download" xml:space="preserve"><value>Baixando Qwen3 8B · 5 GB</value></data>
+  <data name="cap_context" xml:space="preserve"><value>Analisando contexto e termos recorrentes</value></data>
+  <data name="cap_semantic" xml:space="preserve"><value>Revisando o sentido das falas</value></data>
+  <data name="cap_retry_cpu" xml:space="preserve"><value>Tentando novamente pelo processador</value></data>
+  <data name="cap_speech_review" xml:space="preserve"><value>Revisando transcrição</value></data>
+  <data name="cap_translation_review" xml:space="preserve"><value>Revisando tradução</value></data>
+  <data name="cap_done" xml:space="preserve"><value>Legenda salva no PC</value></data>
+  <data name="cap_cancelled" xml:space="preserve"><value>Geração cancelada</value></data>
+  <data name="cap_error_empty" xml:space="preserve"><value>Nenhuma fala ou legenda encontrada. Tente outra fonte.</value></data>
+  <data name="cap_error_source" xml:space="preserve"><value>Não foi possível ler a fonte. Confira o vídeo ou o SRT em UTF-8.</value></data>
+  <data name="cap_error_download" xml:space="preserve"><value>Falha ao baixar o modelo. Confira a internet e o espaço no PC e tente de novo.</value></data>
+  <data name="cap_error_speech" xml:space="preserve"><value>Não foi possível transcrever. Verifique a faixa de áudio e a memória disponível.</value></data>
+  <data name="cap_error_translation" xml:space="preserve"><value>Falha na tradução. Confira o idioma e a memória disponível no PC.</value></data>
+  <data name="cap_error_cpu" xml:space="preserve"><value>A tradução requer um PC com AVX2 e FMA.</value></data>
+  <data name="cap_error_save" xml:space="preserve"><value>Não foi possível salvar. Verifique o espaço e a permissão de escrita na pasta do vídeo.</value></data>
+  <data name="cap_error_server" xml:space="preserve"><value>Verifique a conexão com o PC e tente novamente.</value></data>
+  <data name="cap_busy" xml:space="preserve"><value>Fila cheia. Tente novamente em instantes.</value></data>
+  <data name="cap_loading" xml:space="preserve"><value>Buscando faixas…</value></data>
+  <data name="cap_none" xml:space="preserve"><value>Sem áudio ou legenda de texto compatível.</value></data>
+  <data name="cap_search" xml:space="preserve"><value>Pesquisar idioma</value></data>
+  <data name="cap_load" xml:space="preserve"><value>Carregar legenda</value></data>
+  <data name="cap_error_load" xml:space="preserve"><value>Legenda salva. Selecione a faixa no menu Legendas.</value></data>
+  <data name="cap_detect_text" xml:space="preserve"><value>A tradução identifica o idioma pelo texto.</value></data>
+  <data name="cap_reviewer" xml:space="preserve"><value>Revisão e tradução</value></data>
+  <data name="cap_deepseek_info" xml:space="preserve"><value>DeepSeek R1 8B local. Usa Whisper Large V3 para áudio. Até 8,1 GB no primeiro uso.</value></data>
+  <data name="cap_deepseek_download" xml:space="preserve"><value>Baixando DeepSeek R1 8B · 5 GB</value></data>
+  <data name="cap_cli_info" xml:space="preserve"><value>O Whisper ouve o áudio no PC. Ao iniciar, a CLI recebe as falas e traduções em texto e pode enviá-las ao provedor. Usa a conta e a cota da CLI. Esta escolha vale só para esta geração.</value></data>
+  <data name="cap_cli_fallback" xml:space="preserve"><value>A CLI não concluiu a revisão. Foi salva a versão local.</value></data>
+  <data name="cap_codex" xml:space="preserve"><value>Revisando e traduzindo com Codex CLI</value></data>
+  <data name="cap_antigravity" xml:space="preserve"><value>Revisando e traduzindo com Antigravity CLI</value></data>
 </root>

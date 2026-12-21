@@ -169,6 +169,8 @@ public partial class MainWindow
         {
             bool audio = menu == "audioMenu";
             MenuTitle.Text = audio ? Ui.Text("audio_track") : Ui.Text("subtitles");
+            if (!audio && Current is { Video:true } video)
+                Option(Choices, Ui.Text("cap_create") + "…", false, () => OpenCaptions(video));
             var tracks = audio ? player.AudioTrackDescription : player.SpuDescription;
             if (tracks == null || !tracks.Any(t => t.Id >= 0))
             {

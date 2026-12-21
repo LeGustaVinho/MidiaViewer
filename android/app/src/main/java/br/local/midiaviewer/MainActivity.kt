@@ -98,9 +98,11 @@ class Session {
     var resume by mutableDoubleStateOf(0.0)
     var paused by mutableStateOf(false)
     var message by mutableStateOf<Int?>(null)
+    val captionJobs = mutableStateMapOf<Int,String>()
     fun url(m:Media, thumb:Boolean=false) = "$base/v1/"+(if(thumb)"thumb" else "media")+"/$version/${m.id}"
     fun accept(page: Page) {
         if (version != page.version) {
+            captionJobs.clear()
             version = page.version
             all = emptyList(); visible = emptyList(); filter = Filter()
             cycle.reset(emptyList(),shuffle)
