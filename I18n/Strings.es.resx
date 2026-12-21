@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="activate_focused_button" xml:space="preserve"><value>Activar el botón seleccionado</value></data>
+  <data name="always_on_top_shift_f" xml:space="preserve"><value>Siempre visible  ·  Shift + F</value></data>
+  <data name="any_device_on_the_local_network_can" xml:space="preserve"><value>Cualquier dispositivo de la red local puede leer los archivos y dejar de compartirlos sin contraseña. Los filtros del PC no limitan el acceso.</value></data>
+  <data name="application" xml:space="preserve"><value>Aplicación</value></data>
+  <data name="apply_filters" xml:space="preserve"><value>Aplicar filtros</value></data>
+  <data name="apply_filters_ctrl_s" xml:space="preserve"><value>Aplicar filtros    Ctrl + S</value></data>
+  <data name="aspect_ratio" xml:space="preserve"><value>Relación de aspecto</value></data>
+  <data name="aspect_ratio_c" xml:space="preserve"><value>Relación de aspecto  ·  C</value></data>
+  <data name="audio" xml:space="preserve"><value>Audio</value></data>
+  <data name="audio_and_subtitles" xml:space="preserve"><value>Audio y subtítulos</value></data>
+  <data name="audio_track" xml:space="preserve"><value>Pista de audio</value></data>
+  <data name="audio_track_ctrl_x" xml:space="preserve"><value>Pista de audio  ·  Ctrl + X</value></data>
+  <data name="automatic_discovery_unavailable_enter_the_address_above" xml:space="preserve"><value>La detección automática no está disponible. Escribe la dirección de arriba en Android.</value></data>
+  <data name="automatic_s" xml:space="preserve"><value>Automático   ·   {0:0.##} s</value></data>
+  <data name="automatic_slideshow_on" xml:space="preserve"><value>Presentación automática activada</value></data>
+  <data name="automatic_slideshow_t" xml:space="preserve"><value>Presentación automática  ·  T</value></data>
+  <data name="calculating" xml:space="preserve"><value>Calculando…</value></data>
+  <data name="cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="cancel_changes" xml:space="preserve"><value>Cancelar cambios</value></data>
+  <data name="cancel_esc" xml:space="preserve"><value>Cancelar    Esc</value></data>
+  <data name="change_fit_mode" xml:space="preserve"><value>Cambiar ajuste a la ventana</value></data>
+  <data name="change_how_media_fits_the_window" xml:space="preserve"><value>Cambiar el ajuste a la ventana</value></data>
+  <data name="changing_folders_or_opening_individual_files_replaces" xml:space="preserve"><value>Al cambiar de carpeta o abrir archivos sueltos, la nueva selección sustituye a la anterior. Al cerrar MidiaViewer se detiene la transmisión.</value></data>
+  <data name="check_field" xml:space="preserve"><value>Revisar campo</value></data>
+  <data name="check_the_fields" xml:space="preserve"><value>Revisa los campos</value></data>
+  <data name="choose_a_photo_and_video_folder" xml:space="preserve"><value>Elegir carpeta de fotos y vídeos</value></data>
+  <data name="choose_files" xml:space="preserve"><value>Elegir archivos</value></data>
+  <data name="choose_next_option_in_group" xml:space="preserve"><value>Elegir opción siguiente del grupo</value></data>
+  <data name="choose_photos_and_videos" xml:space="preserve"><value>Elegir fotos y vídeos</value></data>
+  <data name="choose_previous_option_in_group" xml:space="preserve"><value>Elegir opción anterior del grupo</value></data>
+  <data name="clear" xml:space="preserve"><value>Borrar</value></data>
+  <data name="clear_all" xml:space="preserve"><value>Borrar todo</value></data>
+  <data name="clear_applied_filters" xml:space="preserve"><value>Quitar filtros aplicados</value></data>
+  <data name="clear_search" xml:space="preserve"><value>Borrar búsqueda</value></data>
+  <data name="close_esc" xml:space="preserve"><value>Cerrar  ·  Esc</value></data>
+  <data name="close_esc_label" xml:space="preserve"><value>Cerrar   Esc</value></data>
+  <data name="close_filters" xml:space="preserve"><value>Cerrar filtros</value></data>
+  <data name="close_midiaviewer" xml:space="preserve"><value>Cerrar MidiaViewer</value></data>
+  <data name="close_panel_or_exit_full_screen" xml:space="preserve"><value>Cerrar panel o salir de pantalla completa</value></data>
+  <data name="close_playlist" xml:space="preserve"><value>Cerrar lista</value></data>
+  <data name="close_playlist_esc" xml:space="preserve"><value>Cerrar lista  ·  Esc</value></data>
+  <data name="close_shortcuts" xml:space="preserve"><value>Cerrar atajos</value></data>
+  <data name="close_the_playlist" xml:space="preserve"><value>Cerrar la lista de reproducción</value></data>
+  <data name="collapse_options" xml:space="preserve"><value>Contraer opciones</value></data>
+  <data name="connect_your_phone_to_the_same_private" xml:space="preserve"><value>Conecta el móvil a la misma red privada que este equipo.</value></data>
+  <data name="copy_file_path" xml:space="preserve"><value>Copiar ruta del archivo</value></data>
+  <data name="copy_path" xml:space="preserve"><value>Copiar ruta</value></data>
+  <data name="could_not_open" xml:space="preserve"><value>No se pudo abrir </value></data>
+  <data name="could_not_select_track" xml:space="preserve"><value>No se pudo seleccionar la pista</value></data>
+  <data name="could_not_start_or_stop_the_service" xml:space="preserve"><value>No se pudo iniciar o detener el servicio. </value></data>
+  <data name="could_not_stop_sharing" xml:space="preserve"><value>No se pudo dejar de compartir. </value></data>
+  <data name="ctrl_a_open_folder_g_gallery_f1" xml:space="preserve"><value>Ctrl + A    Abrir carpeta        ·        G    Galería        ·        F1    Atajos</value></data>
+  <data name="decrease_interval_by_1_second" xml:space="preserve"><value>Reducir el intervalo en 1 segundo</value></data>
+  <data name="decrease_speed" xml:space="preserve"><value>Reducir velocidad</value></data>
+  <data name="decrease_volume" xml:space="preserve"><value>Bajar volumen</value></data>
+  <data name="drag_photos_videos_or_a_folder_here" xml:space="preserve"><value>Arrastra fotos, vídeos o una carpeta aquí.</value></data>
+  <data name="duration_filter_paused_select_videos_to_restore" xml:space="preserve"><value>Filtro de duración en pausa. Vuelve a Vídeos para recuperar los límites.</value></data>
+  <data name="edit_filters_v" xml:space="preserve"><value>Editar filtros    V</value></data>
+  <data name="edit_filters_v_hint" xml:space="preserve"><value>Editar filtros   ·   V
+</value></data>
+  <data name="enter_a_number_greater_than_or_equal" xml:space="preserve"><value>Usa un número mayor o igual que cero.</value></data>
+  <data name="enter_a_whole_number_of_at_least" xml:space="preserve"><value>Usa un número entero mayor o igual que 1.</value></data>
+  <data name="enter_positive_numbers_only" xml:space="preserve"><value>Usa solo números positivos.</value></data>
+  <data name="except" xml:space="preserve"><value>Excepto </value></data>
+  <data name="exclude_subfolders" xml:space="preserve"><value>Excluir subcarpetas</value></data>
+  <data name="expand_options" xml:space="preserve"><value>Expandir opciones</value></data>
+  <data name="extensions_jpg_mp4" xml:space="preserve"><value>Extensiones  ·  jpg, mp4</value></data>
+  <data name="fields_filled_in" xml:space="preserve"><value>{0} campos completados</value></data>
+  <data name="file_name" xml:space="preserve"><value>Nombre del archivo</value></data>
+  <data name="files" xml:space="preserve"><value>Archivos</value></data>
+  <data name="files_label" xml:space="preserve"><value>{0:N0} archivos</value></data>
+  <data name="files_without_metadata" xml:space="preserve"><value>{0:N0} archivos sin metadatos</value></data>
+  <data name="fill" xml:space="preserve"><value>Rellenar</value></data>
+  <data name="filter_media" xml:space="preserve"><value>Filtrar archivos</value></data>
+  <data name="filters" xml:space="preserve"><value>Filtros</value></data>
+  <data name="filters_v" xml:space="preserve"><value>Filtros  ·  V</value></data>
+  <data name="filters_v_hint" xml:space="preserve"><value>Filtros   ·   V</value></data>
+  <data name="find_current_item" xml:space="preserve"><value>Localizar archivo actual</value></data>
+  <data name="fit" xml:space="preserve"><value>Ajustar</value></data>
+  <data name="flip" xml:space="preserve"><value>Voltear ↔</value></data>
+  <data name="flip_horizontally" xml:space="preserve"><value>Voltear horizontalmente</value></data>
+  <data name="flip_horizontally_shift_z" xml:space="preserve"><value>Voltear horizontalmente  ·  Shift + Z</value></data>
+  <data name="flip_label" xml:space="preserve"><value>Voltear ↕</value></data>
+  <data name="flip_vertically" xml:space="preserve"><value>Voltear verticalmente</value></data>
+  <data name="flip_vertically_x" xml:space="preserve"><value>Voltear verticalmente  ·  X</value></data>
+  <data name="folder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="folder_order" xml:space="preserve"><value>Orden de la carpeta</value></data>
+  <data name="folders_size_and_resolution" xml:space="preserve"><value>Carpetas, tamaño y resolución</value></data>
+  <data name="from_0_1_to_86_400_seconds" xml:space="preserve"><value>De 0,1 a 86.400 segundos. En modo automático, los vídeos avanzan al terminar si la repetición está desactivada.</value></data>
+  <data name="full_screen_f" xml:space="preserve"><value>Pantalla completa  ·  F</value></data>
+  <data name="gallery" xml:space="preserve"><value>Galería</value></data>
+  <data name="gallery_g" xml:space="preserve"><value>Galería  ·  G</value></data>
+  <data name="general" xml:space="preserve"><value>General</value></data>
+  <data name="go_back_10_s_ctrl_1" xml:space="preserve"><value>Retroceder 10 s  ·  Ctrl + 1</value></data>
+  <data name="go_back_10_seconds" xml:space="preserve"><value>Retroceder 10 segundos</value></data>
+  <data name="go_back_30_s_shift_q" xml:space="preserve"><value>Retroceder 30 s  ·  Shift + Q</value></data>
+  <data name="go_back_30_seconds" xml:space="preserve"><value>Retroceder 30 segundos</value></data>
+  <data name="go_back_5_s_q" xml:space="preserve"><value>Retroceder 5 s  ·  Q</value></data>
+  <data name="go_back_5_seconds" xml:space="preserve"><value>Retroceder 5 segundos</value></data>
+  <data name="go_to_current" xml:space="preserve"><value>Ir al actual</value></data>
+  <data name="go_to_next_field" xml:space="preserve"><value>Ir al campo siguiente</value></data>
+  <data name="go_to_next_item" xml:space="preserve"><value>Ir al archivo siguiente</value></data>
+  <data name="go_to_previous_field" xml:space="preserve"><value>Volver al campo anterior</value></data>
+  <data name="go_to_previous_item" xml:space="preserve"><value>Volver al archivo anterior</value></data>
+  <data name="grid_selection" xml:space="preserve"><value>Selección en la cuadrícula</value></data>
+  <data name="height" xml:space="preserve"><value>Alto </value></data>
+  <data name="include_subfolders" xml:space="preserve"><value>Incluir subcarpetas</value></data>
+  <data name="increase_interval_by_1_second" xml:space="preserve"><value>Aumentar el intervalo en 1 segundo</value></data>
+  <data name="increase_speed" xml:space="preserve"><value>Aumentar velocidad</value></data>
+  <data name="increase_volume" xml:space="preserve"><value>Subir volumen</value></data>
+  <data name="info_i_or_ctrl_e" xml:space="preserve"><value>Información  ·  I o Ctrl + E</value></data>
+  <data name="inside_the_panel" xml:space="preserve"><value>Dentro del panel</value></data>
+  <data name="invalid_interval" xml:space="preserve"><value>Intervalo no válido</value></data>
+  <data name="items" xml:space="preserve"><value>{0:N0} elementos</value></data>
+  <data name="keep_window_on_top" xml:space="preserve"><value>Mantener la ventana siempre visible</value></data>
+  <data name="keyboard_shortcuts" xml:space="preserve"><value>Atajos de teclado</value></data>
+  <data name="label_all" xml:space="preserve"><value>Todo</value></data>
+  <data name="label_any" xml:space="preserve"><value>Todas</value></data>
+  <data name="label_in" xml:space="preserve"><value>En </value></data>
+  <data name="label_or" xml:space="preserve"><value>o</value></data>
+  <data name="landscape" xml:space="preserve"><value>Horizontal</value></data>
+  <data name="last_folder_unavailable_choose_another_folder" xml:space="preserve"><value>La última carpeta no está disponible. Elige otra.</value></data>
+  <data name="leave_both_fields_empty_to_include_any" xml:space="preserve"><value>Deja los límites en blanco para incluir cualquier duración.</value></data>
+  <data name="loading_tracks" xml:space="preserve"><value>Cargando pistas…</value></data>
+  <data name="looking_for_more_media" xml:space="preserve"><value>Buscando más archivos…</value></data>
+  <data name="loop_video" xml:space="preserve"><value>Repetir el vídeo</value></data>
+  <data name="manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="manual_mode" xml:space="preserve"><value>Modo manual</value></data>
+  <data name="max_duration_s" xml:space="preserve"><value>Duración máxima (s)</value></data>
+  <data name="max_height_px" xml:space="preserve"><value>Alto máximo (px)</value></data>
+  <data name="max_size_mb" xml:space="preserve"><value>Tamaño máximo (MB)</value></data>
+  <data name="max_width_px" xml:space="preserve"><value>Ancho máximo (px)</value></data>
+  <data name="maximum_must_be_at_least" xml:space="preserve"><value>El máximo debe ser al menos {0} {1}.</value></data>
+  <data name="media_info" xml:space="preserve"><value>Información del archivo</value></data>
+  <data name="media_type" xml:space="preserve"><value>Tipo de archivo</value></data>
+  <data name="metadata_unavailable" xml:space="preserve"><value>Metadatos no disponibles.</value></data>
+  <data name="min_duration_s" xml:space="preserve"><value>Duración mínima (s)</value></data>
+  <data name="min_height_px" xml:space="preserve"><value>Alto mínimo (px)</value></data>
+  <data name="min_size_mb" xml:space="preserve"><value>Tamaño mínimo (MB)</value></data>
+  <data name="min_width_px" xml:space="preserve"><value>Ancho mínimo (px)</value></data>
+  <data name="more_filters" xml:space="preserve"><value>Más filtros</value></data>
+  <data name="move_down_one_row" xml:space="preserve"><value>Bajar una fila</value></data>
+  <data name="move_up_one_row" xml:space="preserve"><value>Subir una fila</value></data>
+  <data name="mute_or_unmute" xml:space="preserve"><value>Silenciar o activar el sonido</value></data>
+  <data name="mute_x" xml:space="preserve"><value>Silenciar  ·  X</value></data>
+  <data name="muted" xml:space="preserve"><value>Silencio</value></data>
+  <data name="navigation" xml:space="preserve"><value>Navegación</value></data>
+  <data name="network_changed_sharing_stopped" xml:space="preserve"><value>La red cambió. Se dejó de compartir.</value></data>
+  <data name="new_shuffle_order" xml:space="preserve"><value>Nuevo orden aleatorio</value></data>
+  <data name="next_d" xml:space="preserve"><value>Siguiente  ·  D</value></data>
+  <data name="next_frame" xml:space="preserve"><value>Siguiente fotograma</value></data>
+  <data name="next_item" xml:space="preserve"><value>Archivo siguiente</value></data>
+  <data name="no_audio_track" xml:space="preserve"><value>Sin pista de audio</value></data>
+  <data name="no_matches_for_these_filters" xml:space="preserve"><value>No hay resultados para estos filtros</value></data>
+  <data name="no_media_available_to_play" xml:space="preserve"><value>No hay archivos para reproducir</value></data>
+  <data name="no_private_home_network_found_on_a" xml:space="preserve"><value>No se encontró ninguna red doméstica privada. En una red de confianza, comprueba el perfil privado en la configuración de red de Windows.</value></data>
+  <data name="no_shortcuts_found" xml:space="preserve"><value>No se encontraron atajos</value></data>
+  <data name="no_subtitles_available" xml:space="preserve"><value>No hay subtítulos disponibles</value></data>
+  <data name="no_supported_media_in_this_folder" xml:space="preserve"><value>No hay archivos compatibles en esta carpeta</value></data>
+  <data name="no_tracks_available" xml:space="preserve"><value>No hay pistas disponibles</value></data>
+  <data name="of_files" xml:space="preserve"><value>{0:N0} de {1:N0} archivos</value></data>
+  <data name="off" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="one_field_filled_in" xml:space="preserve"><value>1 campo completado</value></data>
+  <data name="one_file_without_metadata" xml:space="preserve"><value>1 archivo sin metadatos</value></data>
+  <data name="one_shortcut_found_across_all_categories" xml:space="preserve"><value>1 atajo encontrado en todas las categorías</value></data>
+  <data name="open_files" xml:space="preserve"><value>Abrir archivos</value></data>
+  <data name="open_files_ctrl_d" xml:space="preserve"><value>Abrir archivos  ·  Ctrl + D</value></data>
+  <data name="open_filters" xml:space="preserve"><value>Abrir filtros</value></data>
+  <data name="open_folder" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="open_folder_ctrl_a" xml:space="preserve"><value>Abrir carpeta  ·  Ctrl + A</value></data>
+  <data name="open_gallery" xml:space="preserve"><value>Abrir la galería</value></data>
+  <data name="open_keyboard_shortcuts" xml:space="preserve"><value>Abrir atajos de teclado</value></data>
+  <data name="open_midiaviewer_on_an_android_device_connected" xml:space="preserve"><value>Abre MidiaViewer en un dispositivo Android conectado a la misma red.</value></data>
+  <data name="open_selected_item" xml:space="preserve"><value>Abrir archivo seleccionado</value></data>
+  <data name="order_and_progression" xml:space="preserve"><value>Orden y avance</value></data>
+  <data name="orientation" xml:space="preserve"><value>Orientación</value></data>
+  <data name="orientation_and_size" xml:space="preserve"><value>Orientación y tamaño</value></data>
+  <data name="original" xml:space="preserve"><value>Original</value></data>
+  <data name="outside_the_panel" xml:space="preserve"><value>Fuera del panel</value></data>
+  <data name="pan_down" xml:space="preserve"><value>Mover la vista hacia abajo</value></data>
+  <data name="pan_left" xml:space="preserve"><value>Mover la vista a la izquierda</value></data>
+  <data name="pan_right" xml:space="preserve"><value>Mover la vista a la derecha</value></data>
+  <data name="pan_up" xml:space="preserve"><value>Mover la vista hacia arriba</value></data>
+  <data name="panel_navigation" xml:space="preserve"><value>Navegación en el panel</value></data>
+  <data name="path_copied" xml:space="preserve"><value>Ruta copiada</value></data>
+  <data name="pause" xml:space="preserve"><value>Pausar</value></data>
+  <data name="pause_and_step_forward_one_frame" xml:space="preserve"><value>Pausar y avanzar un fotograma</value></data>
+  <data name="pause_and_step_forward_one_frame_ctrl" xml:space="preserve"><value>Pausar y avanzar un fotograma  ·  Ctrl + F</value></data>
+  <data name="pause_at_the_start_when_finished" xml:space="preserve"><value>Pausar al inicio al terminar</value></data>
+  <data name="pause_or_resume" xml:space="preserve"><value>Pausar o continuar</value></data>
+  <data name="pause_or_resume_space" xml:space="preserve"><value>Pausar o continuar  ·  Espacio</value></data>
+  <data name="pause_slideshow" xml:space="preserve"><value>Pausar presentación</value></data>
+  <data name="photo_display_time" xml:space="preserve"><value>Tiempo de visualización de fotos</value></data>
+  <data name="photo_interval_1_2" xml:space="preserve"><value>Intervalo de fotos  ·  1 / 2</value></data>
+  <data name="photos" xml:space="preserve"><value>Fotos</value></data>
+  <data name="photos_s" xml:space="preserve"><value>Fotos   ·   {0:0.##} s</value></data>
+  <data name="play_next_when_finished" xml:space="preserve"><value>Avanzar al terminar</value></data>
+  <data name="play_queue" xml:space="preserve"><value>Cola de reproducción</value></data>
+  <data name="playback" xml:space="preserve"><value>Reproducción</value></data>
+  <data name="playback_order" xml:space="preserve"><value>Orden de reproducción</value></data>
+  <data name="playlist" xml:space="preserve"><value>Lista</value></data>
+  <data name="playlist_shift_g" xml:space="preserve"><value>Lista  ·  Shift + G</value></data>
+  <data name="portrait" xml:space="preserve"><value>Vertical</value></data>
+  <data name="press_keys_joined_by_together" xml:space="preserve"><value>Pulsa a la vez las teclas unidas por +</value></data>
+  <data name="previous_a" xml:space="preserve"><value>Anterior  ·  A</value></data>
+  <data name="previous_item" xml:space="preserve"><value>Archivo anterior</value></data>
+  <data name="reading_metadata" xml:space="preserve"><value>Leyendo metadatos…</value></data>
+  <data name="remove_the_folder_that_is_also_included" xml:space="preserve"><value>Quita la carpeta que también está incluida.</value></data>
+  <data name="repeat_video" xml:space="preserve"><value>Repetir vídeo</value></data>
+  <data name="repeat_video_shift_t" xml:space="preserve"><value>Repetir vídeo  ·  Shift + T</value></data>
+  <data name="reset" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="reset_photo" xml:space="preserve"><value>Restablecer foto</value></data>
+  <data name="reset_to_100_of_display_mode" xml:space="preserve"><value>Volver al 100% del modo de visualización</value></data>
+  <data name="reset_view_ctrl_s" xml:space="preserve"><value>Restablecer vista  ·  Ctrl + S</value></data>
+  <data name="restart_video" xml:space="preserve"><value>Reiniciar vídeo</value></data>
+  <data name="restart_video_ctrl_s" xml:space="preserve"><value>Reiniciar vídeo  ·  Ctrl + S</value></data>
+  <data name="restore_folder_order_r" xml:space="preserve"><value>Volver al orden de la carpeta  ·  R</value></data>
+  <data name="resume" xml:space="preserve"><value>Continuar</value></data>
+  <data name="rotate_90_clockwise" xml:space="preserve"><value>Girar 90° a la derecha</value></data>
+  <data name="rotate_90_z" xml:space="preserve"><value>Girar 90°  ·  Z</value></data>
+  <data name="save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="search_actions_or_keys" xml:space="preserve"><value>Buscar acción o tecla</value></data>
+  <data name="search_actions_or_keys_in_all_categories" xml:space="preserve"><value>Buscar acción o tecla en todas las categorías</value></data>
+  <data name="search_all_categories_ctrl_f" xml:space="preserve"><value>Buscar en todas las categorías  ·  Ctrl + F</value></data>
+  <data name="searching" xml:space="preserve"><value>Buscando…   ·   </value></data>
+  <data name="searching_for_media" xml:space="preserve"><value>Buscando archivos…</value></data>
+  <data name="searching_found_scanned" xml:space="preserve"><value>Buscando · {0:N0} encontrados · {1:N0} leídos</value></data>
+  <data name="seconds_per_photo" xml:space="preserve"><value>Segundos por foto</value></data>
+  <data name="seeking" xml:space="preserve"><value>Desplazamiento en el vídeo</value></data>
+  <data name="select_a_folder_or_a_supported_photo" xml:space="preserve"><value>Selecciona una carpeta, una foto o un vídeo compatible</value></data>
+  <data name="select_item_on_the_left" xml:space="preserve"><value>Seleccionar a la izquierda</value></data>
+  <data name="select_item_on_the_right" xml:space="preserve"><value>Seleccionar a la derecha</value></data>
+  <data name="select_videos_to_filter_by_duration" xml:space="preserve"><value>Selecciona Vídeos para filtrar por duración.</value></data>
+  <data name="separate_folders_with_commas_use_a_slash" xml:space="preserve"><value>Separa las carpetas con comas. Usa una barra para indicar una ruta relativa.</value></data>
+  <data name="set_photo_interval" xml:space="preserve"><value>Definir intervalo de fotos</value></data>
+  <data name="set_seconds_per_photo" xml:space="preserve"><value>Definir segundos por foto</value></data>
+  <data name="share_over_wi_fi" xml:space="preserve"><value>Compartir por Wi-Fi</value></data>
+  <data name="sharing_active" xml:space="preserve"><value>Uso compartido activo   ·   </value></data>
+  <data name="sharing_is_off_each_time_you_open" xml:space="preserve"><value>Cada vez que abres la aplicación, el uso compartido está desactivado.</value></data>
+  <data name="sharing_stopped" xml:space="preserve"><value>Se dejó de compartir</value></data>
+  <data name="sharing_stopped_from_the_phone" xml:space="preserve"><value>Se dejó de compartir desde el móvil</value></data>
+  <data name="shortcut_categories" xml:space="preserve"><value>Categorías de atajos</value></data>
+  <data name="shortcuts_f1" xml:space="preserve"><value>Atajos  ·  F1</value></data>
+  <data name="shortcuts_found_across_all_categories" xml:space="preserve"><value>{0} atajos encontrados en todas las categorías</value></data>
+  <data name="show_all_ctrl_v" xml:space="preserve"><value>Mostrar todo    Ctrl + V</value></data>
+  <data name="show_all_ctrl_v_hint" xml:space="preserve"><value>Mostrar todo  ·  Ctrl + V</value></data>
+  <data name="show_alternatives" xml:space="preserve"><value>Mostrar alternativas</value></data>
+  <data name="show_in_explorer" xml:space="preserve"><value>Mostrar en el Explorador</value></data>
+  <data name="show_thumbnail_sidebar" xml:space="preserve"><value>Mostrar miniaturas laterales</value></data>
+  <data name="show_thumbnails_on_the_side" xml:space="preserve"><value>Mostrar miniaturas en el lateral</value></data>
+  <data name="shuffle_again" xml:space="preserve"><value>Volver a mezclar</value></data>
+  <data name="shuffle_again_shift_r" xml:space="preserve"><value>Volver a mezclar  ·  Shift + R</value></data>
+  <data name="shuffle_and_play_r" xml:space="preserve"><value>Mezclar y reproducir  ·  R</value></data>
+  <data name="shuffle_on" xml:space="preserve"><value>Orden aleatorio</value></data>
+  <data name="shuffle_r" xml:space="preserve"><value>Mezclar  ·  R</value></data>
+  <data name="shuffled" xml:space="preserve"><value>Aleatorio</value></data>
+  <data name="skip_forward_10_s_ctrl_2" xml:space="preserve"><value>Avanzar 10 s  ·  Ctrl + 2</value></data>
+  <data name="skip_forward_10_seconds" xml:space="preserve"><value>Avanzar 10 segundos</value></data>
+  <data name="skip_forward_30_s_shift_e" xml:space="preserve"><value>Avanzar 30 s  ·  Shift + E</value></data>
+  <data name="skip_forward_30_seconds" xml:space="preserve"><value>Avanzar 30 segundos</value></data>
+  <data name="skip_forward_5_s_e" xml:space="preserve"><value>Avanzar 5 s  ·  E</value></data>
+  <data name="skip_forward_5_seconds" xml:space="preserve"><value>Avanzar 5 segundos</value></data>
+  <data name="slideshow" xml:space="preserve"><value>Presentación</value></data>
+  <data name="space" xml:space="preserve"><value>Espacio</value></data>
+  <data name="space_hint" xml:space="preserve"><value>  ·  Espacio</value></data>
+  <data name="speed" xml:space="preserve"><value>Velocidad</value></data>
+  <data name="speed_3_4" xml:space="preserve"><value>Velocidad  ·  3 / 4</value></data>
+  <data name="square" xml:space="preserve"><value>Cuadrada</value></data>
+  <data name="start_of_history" xml:space="preserve"><value>Inicio del historial</value></data>
+  <data name="start_or_pause_slideshow" xml:space="preserve"><value>Iniciar o pausar la presentación</value></data>
+  <data name="start_slideshow" xml:space="preserve"><value>Iniciar presentación</value></data>
+  <data name="stop_sharing" xml:space="preserve"><value>Dejar de compartir</value></data>
+  <data name="stop_sharing_hint" xml:space="preserve"><value>Dejar de compartir   ·   </value></data>
+  <data name="stretch" xml:space="preserve"><value>Estirar</value></data>
+  <data name="subtitle_track_ctrl_z" xml:space="preserve"><value>Pista de subtítulos  ·  Ctrl + Z</value></data>
+  <data name="subtitles" xml:space="preserve"><value>Subtítulos</value></data>
+  <data name="switch_audio_track" xml:space="preserve"><value>Cambiar pista de audio</value></data>
+  <data name="switch_between_auto_and_manual_modes" xml:space="preserve"><value>Alternar modo automático y manual</value></data>
+  <data name="switch_subtitles" xml:space="preserve"><value>Cambiar subtítulos</value></data>
+  <data name="thumbnail_sidebar_b" xml:space="preserve"><value>Miniaturas laterales  ·  B</value></data>
+  <data name="toggle_full_screen" xml:space="preserve"><value>Alternar pantalla completa</value></data>
+  <data name="toggle_gallery" xml:space="preserve"><value>Abrir o cerrar la galería</value></data>
+  <data name="toggle_mute" xml:space="preserve"><value>Activar o desactivar sonido</value></data>
+  <data name="toggle_playlist" xml:space="preserve"><value>Abrir o cerrar la lista</value></data>
+  <data name="toggle_shuffle" xml:space="preserve"><value>Activar o desactivar el orden aleatorio</value></data>
+  <data name="try_an_action_like_volume_or_a" xml:space="preserve"><value>Prueba una acción como «volumen» o una tecla como «W».</value></data>
+  <data name="turn_off" xml:space="preserve"><value>Desactivar</value></data>
+  <data name="unmute_x" xml:space="preserve"><value>Activar sonido  ·  X</value></data>
+  <data name="video" xml:space="preserve"><value>VÍDEO</value></data>
+  <data name="video_position" xml:space="preserve"><value>Posición del vídeo</value></data>
+  <data name="videos" xml:space="preserve"><value>Vídeos</value></data>
+  <data name="view_media_info" xml:space="preserve"><value>Ver información del archivo</value></data>
+  <data name="view_selection_info" xml:space="preserve"><value>Ver información de la selección</value></data>
+  <data name="viewing" xml:space="preserve"><value>Visualización</value></data>
+  <data name="volume" xml:space="preserve"><value>Volumen</value></data>
+  <data name="volume_label" xml:space="preserve"><value>Volumen   {0}%</value></data>
+  <data name="volume_w_s" xml:space="preserve"><value>Volumen  ·  W / S</value></data>
+  <data name="wi_fi_on" xml:space="preserve"><value>Wi-Fi activo   ·   </value></data>
+  <data name="width" xml:space="preserve"><value>Ancho </value></data>
+  <data name="window_and_display" xml:space="preserve"><value>Ventana y visualización</value></data>
+  <data name="without_metadata" xml:space="preserve"><value>   ·   {0:N0} sin metadatos</value></data>
+  <data name="zoom_and_position" xml:space="preserve"><value>Zoom y posición</value></data>
+  <data name="zoom_in_on_photo" xml:space="preserve"><value>Ampliar la foto</value></data>
+  <data name="zoom_in_w" xml:space="preserve"><value>Acercar  ·  W</value></data>
+  <data name="zoom_out_of_photo" xml:space="preserve"><value>Reducir la foto</value></data>
+  <data name="zoom_out_s" xml:space="preserve"><value>Alejar  ·  S</value></data>
+  <data name="zoom_relative_to_display_mode" xml:space="preserve"><value>Zoom relativo al modo de visualización</value></data>
+  <data name="one_item" xml:space="preserve"><value>1 elemento</value></data>
+  <data name="one_file" xml:space="preserve"><value>1 archivo</value></data>
+  <data name="of_one_file" xml:space="preserve"><value>{0:N0} de 1 archivo</value></data>
+</root>

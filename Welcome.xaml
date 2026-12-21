@@ -1,0 +1,42 @@
+<UserControl x:Class="MidiaViewer.Welcome" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:local="clr-namespace:MidiaViewer" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid ClipToBounds="True">
+    <Viewbox Stretch="UniformToFill" IsHitTestVisible="False">
+      <Canvas Width="1440" Height="900">
+        <Rectangle Width="1440" Height="900">
+          <Rectangle.Fill><LinearGradientBrush StartPoint="0.25,0" EndPoint="0.47,1">
+            <GradientStop Color="#070F1C"/><GradientStop Color="#13283F" Offset=".43"/><GradientStop Color="#497181" Offset=".69"/><GradientStop Color="#98B7AA" Offset=".8"/><GradientStop Color="#182D41" Offset="1"/>
+          </LinearGradientBrush></Rectangle.Fill>
+        </Rectangle>
+        <Ellipse Canvas.Left="765" Canvas.Top="127" Width="770" Height="770">
+          <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#4869EFD9"/><GradientStop Color="#0069EFD9" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+        </Ellipse>
+        <Ellipse Canvas.Left="1070" Canvas.Top="417" Width="154" Height="154" Fill="#DAEBDA"/>
+        <Path Fill="#466879" Data="M0 311 L129 422 199 402 322 537 415 497 640 635 717 609 774 632 933 523 977 541 1053 485 1090 514 1137 492 1200 541 1266 427 1300 436 1440 331 1440 900 0 900 Z"/>
+        <Path Fill="#274659" Data="M0 350 L112 442 147 448 289 544 310 540 381 577 489 600 622 677 725 656 792 697 862 628 891 627 1018 549 1089 595 1132 578 1180 595 1263 524 1321 534 1440 400 1440 900 0 900Z"/>
+        <Path Fill="#162F43" Data="M0 505 L88 530 146 583 212 571 299 626 329 619 476 670 522 663 673 740 767 743 953 677 1010 689 1199 634 1327 580 1440 570 1440 900 0 900Z"/>
+        <Path Fill="#0A192A" Data="M0 606 Q129 611 346 730 T793 787 Q953 766 1142 704 T1440 589 L1440 900 0 900Z"/>
+        <Path Fill="#081323" Data="M0 735 Q240 689 585 818 T1440 710 L1440 900 0 900Z"/>
+      </Canvas>
+    </Viewbox>
+    <Rectangle IsHitTestVisible="False">
+      <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.4"><GradientStop Color="#C0051120"/><GradientStop Color="#88061121" Offset=".45"/><GradientStop Color="#00061121" Offset=".8"/></LinearGradientBrush></Rectangle.Fill>
+    </Rectangle>
+    <Grid Margin="34,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="0.12*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,0,0,23">
+        <StackPanel Orientation="Horizontal">
+          <Image Width="48" Height="48" Source="/MidiaViewer;component/Assets/MidiaViewer.png" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <TextBlock Text="MidiaViewer" Margin="15,0,0,2" FontSize="32" FontWeight="SemiBold"/>
+        </StackPanel>
+        <TextBlock FontSize="19" Margin="0,19,0,27" Foreground="#E1ECF4" Text="{local:Tr drag_photos_videos_or_a_folder_here}"/>
+        <StackPanel Orientation="Horizontal">
+          <Button Tag="folder" Style="{StaticResource Action}" ToolTip="Ctrl + A">
+            <StackPanel Orientation="Horizontal"><Path Stroke="{StaticResource Ice}" StrokeThickness="1.5" StrokeLineJoin="Round" Data="M0 15V1H7L9 4H19V15Z M0 6H19" Margin="0,0,10,0" VerticalAlignment="Center"/><TextBlock Text="{local:Tr open_folder}"/></StackPanel>
+          </Button>
+          <Button Tag="files" Margin="10,0,0,0" Padding="16,10" Content="{local:Tr choose_files}" ToolTip="Ctrl + D"/>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+    <TextBlock VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,25" Foreground="#BAD1E0" Text="{local:Tr ctrl_a_open_folder_g_gallery_f1}"/>
+  </Grid>
+</UserControl>

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Version>1.1.0</Version>
+    <NeutralLanguage>pt</NeutralLanguage>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+    <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\MidiaViewer.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);dist/**;tests/**;artifacts/**;android/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="System.Management" Version="10.0.0" />
+    <InternalsVisibleTo Include="Smoke"/>
+    <PackageReference Include="Makaretu.Dns.Multicast.New" Version="0.38.0" />
+    <Page Remove="Assets\Icon.xaml"/>
+    <Resource Include="Assets\MidiaViewer.ico"/>
+    <Resource Include="Assets\MidiaViewer.png"/>
+    <None Update="Assets\MidiaViewer.ico" CopyToPublishDirectory="PreserveNewest"/>
+    <None Update="README.md" CopyToPublishDirectory="PreserveNewest"/>
+    <None Update="docs\images\welcome.png" CopyToPublishDirectory="PreserveNewest"/>
+    <PackageReference Include="LibVLCSharp.WPF" Version="3.10.2" />
+    <PackageReference Include="MediaInfo.Core.Native" Version="26.10.0" />
+    <PackageReference Include="Smartstore.FFmpeg.Native.win-x64" Version="9.0.2.1" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+    <PackageReference Include="Magick.NET-Q8-x64" Version="15.1.2" />
+    <PackageReference Include="XamlAnimatedGif" Version="2.3.2" />
+    <PackageReference Include="VirtualizingWrapPanel" Version="2.5.4" />
+  </ItemGroup>
+</Project>
