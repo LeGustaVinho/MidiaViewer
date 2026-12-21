@@ -23,6 +23,17 @@ If you cloned the repository, [build the packages](#build-from-source) first. Th
 
 **Moving the Windows app?** Copy the entire `dist\MidiaViewer` folder, including the native libraries and the `en` and `es` language folders.
 
+### File Explorer context menu
+
+To add **Open in MidiaViewer** for your Windows account, run `.\MidiaViewer.exe --install-context-menu` in PowerShell from the portable app folder. This keeps your default apps unchanged. Run it again if you move the app.
+
+Right-click one item in File Explorer. On Windows 11, choose **Show more options** to find the command.
+
+- **Folder or empty space inside a folder** opens the folder and its subfolders.
+- **Photo or video** opens that file first, even with shuffle on. Use `A` and `D` to browse other media in the same folder. Subfolders stay out of this playlist.
+
+To remove the command, run `.\MidiaViewer.exe --uninstall-context-menu` from the registered app folder before deleting it.
+
 ## Browse and play
 
 ### Find a specific set of files

@@ -54,7 +54,12 @@ public partial class MainWindow : Window
             hideNotice.Tick += (_, _) => { Notice.Visibility = Visibility.Collapsed; hideNotice.Stop(); };
             clock.Start();
             var inputs = args.Where(arg => !arg.Equals("--filters", StringComparison.OrdinalIgnoreCase)).ToArray();
-            if (inputs.Length > 0) Open(inputs);
+            if (inputs is ["--explorer", var file] && File.Exists(file) && Library.Supported(file))
+            {
+                var selected = Path.GetFullPath(file);
+                BeginLibrary(Path.GetDirectoryName(selected)!, null, selected);
+            }
+            else if (inputs.Length > 0) Open(inputs);
             else if (prefs.LastFolder is { Length: > 0 } last)
             {
                 // An offline network or removable drive must not block the window or override a manual choice.
@@ -121,17 +126,17 @@ public partial class MainWindow : Window
         prefs.LastFolder = Path.GetFullPath(folder);
         BeginLibrary(prefs.LastFolder, null);
     }
-    void BeginLibrary(string folder, string[]? files)
+    void BeginLibrary(string folder, string[]? files, string? selected = null)
     {
         paths = files;
         root = folder;
         filter = new();
         CloseSheet();
         Start.Visibility = Visibility.Collapsed;
-        gallery = prefs.Gallery;
-        Scan();
+        gallery = selected == null && prefs.Gallery;
+        Scan(selected);
     }
-    async void Scan()
+    async void Scan(string? selected)
     {
         scan?.Cancel();
         var request = scan = new CancellationTokenSource();
@@ -157,7 +162,7 @@ public partial class MainWindow : Window
             {
                 var batch = new List<Entry>();
                 var elapsed = Stopwatch.StartNew();
-                int batchSize = prefs.Shuffle ? 64 : 1;
+                int batchSize = prefs.Shuffle && selected == null ? 64 : 1;
                 async Task Send()
                 {
                     await Dispatcher.InvokeAsync(() =>
@@ -175,7 +180,7 @@ public partial class MainWindow : Window
                     elapsed.Restart();
                     batchSize = 256;
                 }
-                foreach (var file in Library.Scan(location, list, token))
+                foreach (var file in Library.Scan(location, list, token, selected))
                 {
                     batch.Add(file);
                     if (batch.Count >= batchSize || elapsed.ElapsedMilliseconds >= 100) await Send();

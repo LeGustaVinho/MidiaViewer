@@ -173,6 +173,7 @@
   <data name="open_files_ctrl_d" xml:space="preserve"><value>Abrir arquivos  ·  Ctrl + D</value></data>
   <data name="open_filters" xml:space="preserve"><value>Abrir filtros</value></data>
   <data name="open_folder" xml:space="preserve"><value>Abrir pasta</value></data>
+  <data name="open_in_midiaviewer" xml:space="preserve"><value>Abrir no MidiaViewer</value></data>
   <data name="open_folder_ctrl_a" xml:space="preserve"><value>Abrir pasta  ·  Ctrl + A</value></data>
   <data name="open_gallery" xml:space="preserve"><value>Abrir a galeria</value></data>
   <data name="open_keyboard_shortcuts" xml:space="preserve"><value>Abrir atalhos de teclado</value></data>

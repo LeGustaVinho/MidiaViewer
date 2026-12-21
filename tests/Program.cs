@@ -563,6 +563,26 @@ public static class Program
                 await Until(() => order.Complete && order.Count == 1, "single file");
                 Check(prefs.LastFolder == dir, "file selection preserves folder");
                 prefs.Gallery = true;
+                prefs.Shuffle = true;
+                foreach (var target in new[] { files.Single(x => x.Extension == "png"), clip })
+                {
+                    var siblings = files.Where(x => x.Folder == target.Folder).Select(x => x.Path).ToArray();
+                    int start = Array.IndexOf(siblings, target.Path);
+                    var fromMenu = new MainWindow(["--explorer", target.Path], prefs)
+                    {
+                        ShowActivated = false, ShowInTaskbar = false,
+                        WindowStartupLocation = WindowStartupLocation.Manual, Left = -5000
+                    };
+                    fromMenu.Show();
+                    var menuOrder = (PlaybackOrder)typeof(MainWindow).GetField("order", flags)!.GetValue(fromMenu)!;
+                    var items = (ListBox)typeof(MainWindow).GetField("Tiles", flags)!.GetValue(fromMenu)!;
+                    await Until(() => menuOrder.Complete && (bool)typeof(MainWindow).GetField("ready", flags)!.GetValue(fromMenu)!,
+                        "Explorer playback " + target.Name);
+                    Check(menuOrder.Current == 0 && items.Items.Cast<Entry>().Select(x => x.Path)
+                        .SequenceEqual(siblings.Skip(start).Concat(siblings.Take(start))), "Explorer selection and folder order");
+                    Check(prefs.Gallery && prefs.LastFolder == dir, "Explorer preserves gallery and last folder");
+                    fromMenu.Close();
+                }
                 var restored = new MainWindow([], prefs) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -5000 };
                 restored.Show();
                 var restoredOrder = (PlaybackOrder)typeof(MainWindow).GetField("order", flags)!.GetValue(restored)!;

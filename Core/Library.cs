@@ -106,10 +106,29 @@ public static class Library
 {
     static readonly HashSet<string> Photos = new(".jpg .jpeg .jfif .png .bmp .gif .webp .tiff .tif .heic .heif .avif".Split(), StringComparer.OrdinalIgnoreCase);
     static readonly HashSet<string> Videos = new(".mp4 .mkv .avi .mov .wmv .webm .m4v .flv .mpeg .mpg .ts .m2ts .3gp .vob .ogv .mts .m2v .3g2 .asf".Split(), StringComparer.OrdinalIgnoreCase);
+    internal static IEnumerable<string> SupportedExtensions => Photos.Concat(Videos);
     public static bool Supported(string path) => Photos.Contains(Path.GetExtension(path)) || Videos.Contains(Path.GetExtension(path));
 
+    static readonly EnumerationOptions ScanOptions = new() { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+
+    // Start immediately at the clicked file. Wrap at the end so Next and Back keep folder order.
+    static IEnumerable<FileInfo> FromExplorer(string root, string selected, CancellationToken token)
+    {
+        yield return new FileInfo(selected);
+        var earlier = new List<FileInfo>();
+        bool found = false;
+        foreach (var file in new DirectoryInfo(root).EnumerateFiles("*", ScanOptions))
+        {
+            token.ThrowIfCancellationRequested();
+            if (file.FullName.Equals(selected, StringComparison.OrdinalIgnoreCase)) found = true;
+            else if (found) yield return file;
+            else if (Supported(file.Name)) earlier.Add(file);
+        }
+        foreach (var file in earlier) yield return file;
+    }
+
     // Enumerate each directory separately so a removed or inaccessible folder cannot abort its siblings.
-    public static IEnumerable<Entry> Scan(string root, string[]? files, CancellationToken token)
+    public static IEnumerable<Entry> Scan(string root, string[]? files, CancellationToken token, string? selected = null)
     {
         IEnumerable<FileInfo> Walk()
         {
@@ -120,12 +139,11 @@ public static class Library
             }
             var folders = new Stack<DirectoryInfo>();
             folders.Push(new(root));
-            var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
             while (folders.TryPop(out var folder))
             {
                 token.ThrowIfCancellationRequested();
                 IEnumerator<FileSystemInfo> source;
-                try { source = folder.EnumerateFileSystemInfos("*", options).GetEnumerator(); }
+                try { source = folder.EnumerateFileSystemInfos("*", ScanOptions).GetEnumerator(); }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
                 using (source)
                 {
@@ -140,7 +158,7 @@ public static class Library
                 }
             }
         }
-        foreach (var file in Walk())
+        foreach (var file in selected == null ? Walk() : FromExplorer(root, selected, token))
         {
             token.ThrowIfCancellationRequested();
             if (!Supported(file.Name)) continue;
