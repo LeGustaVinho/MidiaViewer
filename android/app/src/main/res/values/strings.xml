@@ -70,7 +70,6 @@
     <string name="portrait">Vertical</string>
     <string name="previous">Anterior</string>
     <string name="repeat_video">Repetir vídeo</string>
-    <string name="repeat_video_in_slideshow">Repetir vídeo na apresentação</string>
     <string name="reset">Restaurar</string>
     <string name="reshuffle">Reembaralhar</string>
     <string name="rotate_90_degrees">Girar 90 graus</string>
@@ -105,7 +104,6 @@
     <string name="video_label">Vídeo</string>
     <string name="videos">Vídeos</string>
     <string name="volume">Volume</string>
-    <string name="when_a_video_ends_playback_advances_if">Ao terminar um vídeo, a fila avança se a repetição estiver desligada.</string>
     <string name="width_px">Largura (px)</string>
     <string name="cap_create">Gerar ou traduzir</string>
     <string name="cap_source">Fonte da legenda</string>
@@ -154,4 +152,17 @@
     <string name="cap_reviewer">Revisão e tradução</string>
     <string name="cap_deepseek_info">DeepSeek R1 8B local. Usa Whisper Large V3 para áudio. Até 8,1 GB no primeiro uso.</string>
     <string name="cap_deepseek_download">Baixando DeepSeek R1 8B · 5 GB</string>
+    <string name="mosaic">Mosaico</string>
+    <string name="mosaic_count">Mídias simultâneas</string>
+    <string name="mosaic_range">Escolha um número de 2 a %1$d. A grade se adapta aos arquivos disponíveis.</string>
+    <string name="mosaic_mute">Silenciar ou ativar som</string>
+    <string name="phone">Celular</string>
+    <string name="open_folder">Abrir pasta do celular</string>
+    <string name="folder_error">Não foi possível ler a pasta.</string>
+    <string name="remove_folder">Remover pasta da playlist</string>
+    <string name="add_pc">Adicionar PC</string>
+    <string name="remove_pc">Desconectar PC</string>
+    <string name="end_title">Ao terminar o vídeo</string>
+    <string name="end_hold">Manter o último quadro</string>
+    <string name="end_next">Próxima mídia</string>
 </resources>

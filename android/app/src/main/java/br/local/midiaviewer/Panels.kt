@@ -2,6 +2,8 @@ package br.local.midiaviewer
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -102,14 +104,14 @@ fun Playlist(s:Session) {
             if(s.cycle.pos>=0) TextButton({scope.launch { state.scrollToItem(s.cycle.pos.coerceAtLeast(0)) }}) { Text(stringResource(R.string.go_to_current)) }
         }
         LazyColumn(state=state) {
-            itemsIndexed(s.queue,key={_,m->m.id}) { index,m->
+            itemsIndexed(s.queue,key={_,m->m.key}) { index,m->
                 val selected = m==s.cycle.current
                 Row(Modifier.fillMaxWidth().background(if(selected) Slate else Color.Transparent)
                     .clickable {s.open(m)}.padding(vertical=14.dp),verticalAlignment=Alignment.CenterVertically){
                     Text((index+1).toString(),Modifier.width(44.dp),color=if(selected) Sea else Dim)
                     Column(Modifier.weight(1f)){
                         Text(m.name,color=if(selected) Sea else Color.White,maxLines=1,overflow=TextOverflow.Ellipsis)
-                        Text(stringResource(m.kindLabel)+"  ·  "+m.width+" × "+m.height,color=Dim,fontSize=12.sp)
+                        Text((if(m.localUri!=null) stringResource(R.string.phone) else "PC")+"  ·  "+stringResource(m.kindLabel)+"  ·  "+m.width+" × "+m.height,color=Dim,fontSize=12.sp)
                     }
                     if(m.video) Text(clock(m.duration/1000.0),color=Dim)
                 }
@@ -119,21 +121,33 @@ fun Playlist(s:Session) {
 }
 
 @Composable
+fun VideoEndChoices(selected:VideoEnd, select:(VideoEnd)->Unit) {
+    Text(stringResource(R.string.end_title), color=Sea, modifier=Modifier.padding(top=8.dp))
+    VideoEnd.entries.forEach { mode ->
+        Row(Modifier.fillMaxWidth().heightIn(min=48.dp)
+            .selectable(selected==mode,role=Role.RadioButton,onClick={select(mode)}),
+            verticalAlignment=Alignment.CenterVertically) {
+            RadioButton(selected==mode,null)
+            Text(stringResource(mode.label),Modifier.padding(start=12.dp))
+        }
+    }
+}
+
+@Composable
 fun Slideshow(s:Session) {
+    var end by remember { mutableStateOf(s.slideshowEnd) }
     var seconds by remember { mutableStateOf(java.text.DecimalFormat("0.########").format(s.interval)) }
     val duration=seconds.replace(',','.').toDoubleOrNull()?.takeIf { it in 0.1..86400.0 }
     AlertDialog(onDismissRequest={s.panel=""},title={Text(stringResource(R.string.slideshow))},text={
-        Column {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
             EntryField(seconds,stringResource(R.string.seconds_per_photo),Modifier.fillMaxWidth(),true){seconds=it}
             if(duration==null) Text(stringResource(R.string.from_0_1_to_86_400_seconds_label),color=MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.when_a_video_ends_playback_advances_if),color=Dim)
-            Row(verticalAlignment=Alignment.CenterVertically){
-                Checkbox(s.autoLoop,{s.autoLoop=it}); Text(stringResource(R.string.repeat_video))
-            }
+            VideoEndChoices(end){end=it}
         }
     },confirmButton={
         TextButton({
             s.interval=duration ?: return@TextButton
+            s.slideshowEnd=end
             s.auto=true;s.panel=""
             if(s.item==null) s.open(s.cycle.current ?: s.queue.firstOrNull())
         },enabled=duration!=null && s.queue.isNotEmpty()){Text(if(s.auto && s.item!=null)stringResource(R.string.save) else stringResource(R.string.start))}

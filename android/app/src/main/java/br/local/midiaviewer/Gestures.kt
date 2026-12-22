@@ -8,17 +8,17 @@ import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.unit.dp
 import kotlin.math.*
 
-class Display {
+class Display(s: Session) {
     var scale by mutableFloatStateOf(1f)
     var pan by mutableStateOf(Offset.Zero)
     var rotation by mutableFloatStateOf(0f)
     var flipX by mutableStateOf(false)
     var flipY by mutableStateOf(false)
     var aspect by mutableIntStateOf(0)
-    var controls by mutableStateOf(true)
+    var controls by s.controls
     var locked by mutableStateOf(false)
     var feedback by mutableStateOf("")
-    var touch by mutableIntStateOf(0)
+    var touch by s.touches
     var seeking by mutableStateOf<Double?>(null)
     var dragging by mutableStateOf(false)
     var boosted by mutableStateOf(false)

@@ -7,8 +7,10 @@ enum class ShapeFilter(val label:Int) { ANY(R.string.label_any), LANDSCAPE(R.str
 
 data class Media(
     val id: Int, val name: String, val folder: String, val video: Boolean,
-    val bytes: Long, val width: Int, val height: Int, val duration: Long, val codec: String
+    val bytes: Long, val width: Int, val height: Int, val duration: Long, val codec: String,
+    val localUri: String? = null, val catalog: String = ""
 ) {
+    val key get() = localUri ?: "pc:$catalog:$id"
     val ext get() = name.substringAfterLast('.', "").lowercase()
     val kindLabel get() = if (video) R.string.video_label else if (ext == "gif") R.string.gif else R.string.photo
     val orientation get() = when {
@@ -68,6 +70,13 @@ class Cycle(private val random: Random = Random.Default) {
             if (keep != null && keep in it) listOf(keep) + (it - keep) else it
         }
         pos = if (keep == null) -1 else list.indexOf(keep)
+    }
+    // Remove only the unavailable source. Preserve the order and cursor of the other one.
+    fun retain(keep: (Media) -> Boolean) {
+        previous = emptyList()
+        following = emptyList()
+        pos = list.take(pos + 1).count(keep) - 1
+        list = list.filter(keep)
     }
     fun add(items: List<Media>, shuffle: Boolean) {
         if (items.isEmpty()) return

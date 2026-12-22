@@ -7,6 +7,112 @@ import org.junit.Test
 class LibraryTest {
     private fun clip(id:Int) = Media(id,"Clipe $id.MP4","2025/Férias",true,1048576,720,1280,35000,"AVC")
 
+    @Test fun mixedPlaylistSurvivesDisconnectAndNewCatalog() {
+        val s=Session()
+        s.hasFolder=true
+        val local=(1..4).map { clip(it).copy(localUri="content://folder/$it") }
+        s.append(local,0)
+        s.mix()
+        s.open(s.queue.first())
+        s.controls.value=false
+        s.move(1)
+        assertFalse(s.controls.value)
+        val current=s.item
+        val epoch=s.epoch
+        val filtered=s.queue.take(2)
+        val pc=clip(1).copy(catalog="one")
+        s.accept(Page("one",0,1,true,listOf(pc)))
+        s.append(listOf(pc),1)
+        assertEquals(5,s.queue.map{it.key}.distinct().size)
+        s.removeSource(false)
+        assertEquals(filtered,s.queue.take(2))
+        assertEquals(current,s.item)
+        assertEquals(epoch,s.epoch)
+        assertEquals(local.toSet(),s.queue.toSet())
+        assertTrue(s.complete)
+        val second=pc.copy(catalog="two")
+        s.accept(Page("two",0,1,true,listOf(second)))
+        s.append(listOf(second),1)
+        assertFalse(s.queue.contains(pc))
+        assertTrue(s.queue.contains(second))
+        assertEquals(epoch,s.epoch)
+        s.open(second)
+        s.removeSource(false)
+        assertTrue(s.item in local)
+    }
+
+    @Test fun independentMosaicAndReflow() {
+        val board=MosaicState(4,1f)
+        val local=(0..1).map{clip(it).copy(localUri="content://folder/$it")}
+        val queue=local+(0..2).map{clip(it).copy(catalog="pc")}
+        board.update(queue,null)
+        val (a,b,c,d)=board.slots
+        a.level=0.35f
+        d.muted=true
+        board.advance(c,0)
+        board.advance(d,0)
+        board.advance(d,0) // obsolete end from a released player
+        assertEquals(1,d.generation)
+        assertEquals(4,board.slots.map{it.file.key}.distinct().size)
+        assertEquals(0f,d.gain)
+        assertEquals(1f,b.gain)
+        board.update(local,null)
+        assertEquals(listOf(a,b),board.slots.toList())
+        assertEquals(0,a.generation)
+        assertEquals(0.35f,a.gain)
+        board.advance(a,0)
+        assertEquals(local.first(),a.file)
+        board.update(queue,null)
+        assertEquals(4,board.slots.size)
+        assertSame(b,board.slots[1])
+        assertEquals(0,b.generation)
+    }
+
+    @Test fun mosaicFillsEveryPixel() {
+        for ((w,h) in listOf(1856 to 2160,968 to 2376,1920 to 1080)) {
+            for(n in 1..24) {
+                val cells=mosaicLayout(w,h,List(n){if(it%4==3)0.6 else 16.0/9})
+                assertEquals(n,cells.size)
+                assertEquals(w*h,cells.sumOf{it.width*it.height})
+                cells.forEachIndexed { i, r ->
+                    assertTrue(r.width>0 && r.height>0 && r.left>=0 && r.right<=w && r.top>=0 && r.bottom<=h)
+                    assertTrue(cells.take(i).none{it.overlaps(r)})
+                }
+            }
+        }
+    }
+
+    @Test fun videoEndModesAreIndependent() {
+        val s=Session()
+        assertEquals(VideoEnd.REPEAT,s.currentEnd)
+        s.currentEnd=VideoEnd.HOLD
+        s.auto=true
+        assertEquals(VideoEnd.NEXT,s.currentEnd)
+        s.currentEnd=VideoEnd.REPEAT
+        s.auto=false
+        assertEquals(VideoEnd.HOLD,s.currentEnd)
+        assertEquals(VideoEnd.NEXT,s.mosaicEnd)
+    }
+    @Test fun holdNextAndRepeatAffectOnlyTheFinishedVideo() {
+        val queue=listOf(clip(1),clip(2),clip(3).copy(video=false,name="photo.jpg"))
+        val board=MosaicState(2,1f)
+        board.update(queue,null)
+        val (a,b)=board.slots
+        board.finish(a,0,VideoEnd.HOLD)
+        assertTrue(a.held)
+        assertEquals(0,a.generation)
+        board.replay(a)
+        assertFalse(a.held)
+        board.finish(a,1,VideoEnd.REPEAT)
+        assertEquals(2,a.generation)
+        assertEquals(queue[0],a.file)
+        board.finish(a,2,VideoEnd.NEXT)
+        assertEquals(queue[2],a.file)
+        board.finish(a,3,VideoEnd.HOLD)
+        assertEquals(queue[0],a.file)
+        assertEquals(queue[1],b.file)
+        assertEquals(0,b.generation)
+    }
     @Test fun filtersCombine() {
         val f=Filter("CLIPE",FilterKind.VIDEOS,ShapeFilter.PORTRAIT,"mkv, .mp4","férias","Oculta",
             listOf("0,5","1","720","","","1280","30","40"))

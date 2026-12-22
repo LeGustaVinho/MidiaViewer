@@ -73,6 +73,7 @@ public partial class MainWindow : Window
         Closing += (_, _) =>
         {
             closing = true;
+            ExitMosaic();
             captionLifetime.Cancel();
             ShutdownWifi();
             if (preferences == null) prefs.Save();
@@ -129,6 +130,7 @@ public partial class MainWindow : Window
     }
     void BeginLibrary(string folder, string[]? files, string? selected = null)
     {
+        ExitMosaic();
         paths = files;
         root = folder;
         filter = new();
@@ -261,6 +263,7 @@ public partial class MainWindow : Window
         var index = Tiles.SelectedIndex;
         gallery = prefs.Gallery = false;
         LayoutTiles();
+        Reveal();
         order.Select(index);
         waiting = false;
         ShowItem();
@@ -328,10 +331,8 @@ public partial class MainWindow : Window
         Interval.Content = $"{prefs.Seconds:0.##} s";
         UpdateVolume();
         UpdateZoom();
-        LoopTrack.Background = RepeatVideo ? active : Brushes.SlateGray;
-        LoopDot.HorizontalAlignment = RepeatVideo ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-        LoopDot.Fill = RepeatVideo ? Brushes.MidnightBlue : Brushes.White;
-        LoopBtn.ToolTip = (RepeatVideo ? Ui.Text("loop_video") : prefs.Automatic ? Ui.Text("play_next_when_finished") : Ui.Text("pause_at_the_start_when_finished")) + "  ·  Shift + T";
+        LoopBtn.Content = prefs.CurrentEnd.Label(true);
+        LoopBtn.ToolTip = Ui.Text("end_title") + "  ·  " + prefs.CurrentEnd.Label() + "  ·  Shift + T";
         AutoBtn.ToolTip = (prefs.Automatic ? Ui.Text("automatic_slideshow_on") : Ui.Text("manual_mode")) + "  ·  T";
         Speed.Content = $"{prefs.Speed:0.##}×";
         PlayBtn.Content = (video ? !paused : prefs.Automatic) ? "\uE769" : "\uE768";
@@ -346,7 +347,7 @@ public partial class MainWindow : Window
             Stage.Cursor = Cursors.None;
         }
         if (player == null || gallery || seeking) return;
-        long len = player.Length, now = player.Time;
+        long len = player.Length, now = heldAtEnd ? len : player.Time;
         if (len > 0) Seek.Value = Math.Clamp((double)now / len, 0, 1);
         Elapsed.Text = Details.Time(now);
         Total.Text = Details.Time(len);

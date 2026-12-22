@@ -367,4 +367,17 @@
   <data name="cap_cli_fallback" xml:space="preserve"><value>CLI review did not finish. Saved the local version.</value></data>
   <data name="cap_codex" xml:space="preserve"><value>Reviewing and translating with Codex CLI</value></data>
   <data name="cap_antigravity" xml:space="preserve"><value>Reviewing and translating with Antigravity CLI</value></data>
+  <data name="mosaic" xml:space="preserve"><value>Mosaic</value></data>
+  <data name="mosaic_count" xml:space="preserve"><value>Simultaneous media</value></data>
+  <data name="mosaic_start" xml:space="preserve"><value>Start mosaic</value></data>
+  <data name="mosaic_mute" xml:space="preserve"><value>Toggle mute</value></data>
+  <data name="mosaic_next" xml:space="preserve"><value>Next item</value></data>
+  <data name="mosaic_hint" xml:space="preserve"><value>Mosaic  ·  M</value></data>
+  <data name="mosaic_range" xml:space="preserve"><value>Choose 2 to {0} items. The grid adapts to available files.</value></data>
+  <data name="mosaic_keys" xml:space="preserve"><value>Space  ·  Pause all     F11  ·  Full screen     Esc  ·  Exit</value></data>
+  <data name="end_title" xml:space="preserve"><value>When the video ends</value></data>
+  <data name="end_hold" xml:space="preserve"><value>Keep last frame</value></data>
+  <data name="end_next" xml:space="preserve"><value>Next item</value></data>
+  <data name="end_hold_short" xml:space="preserve"><value>Hold at end</value></data>
+  <data name="end_repeat_short" xml:space="preserve"><value>Repeat</value></data>
 </root>

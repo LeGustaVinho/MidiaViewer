@@ -69,7 +69,6 @@
     <string name="portrait">Portrait</string>
     <string name="previous">Previous</string>
     <string name="repeat_video">Repeat video</string>
-    <string name="repeat_video_in_slideshow">Repeat video in slideshow</string>
     <string name="reset">Reset</string>
     <string name="reshuffle">Reshuffle</string>
     <string name="rotate_90_degrees">Rotate 90 degrees</string>
@@ -104,7 +103,6 @@
     <string name="video_label">Video</string>
     <string name="videos">Videos</string>
     <string name="volume">Volume</string>
-    <string name="when_a_video_ends_playback_advances_if">When a video ends, playback advances if repeat is off.</string>
     <string name="width_px">Width (px)</string>
     <string name="cap_create">Generate or translate</string>
     <string name="cap_source">Subtitle source</string>
@@ -153,4 +151,17 @@
     <string name="cap_reviewer">Review and translation</string>
     <string name="cap_deepseek_info">Local DeepSeek R1 8B. Uses Whisper Large V3 for audio. Up to 8.1 GB on first use.</string>
     <string name="cap_deepseek_download">Downloading DeepSeek R1 8B · 5 GB</string>
+    <string name="mosaic">Mosaic</string>
+    <string name="mosaic_count">Simultaneous media</string>
+    <string name="mosaic_range">Choose a number from 2 to %1$d. The grid adapts to available files.</string>
+    <string name="mosaic_mute">Toggle mute</string>
+    <string name="phone">Phone</string>
+    <string name="open_folder">Open phone folder</string>
+    <string name="folder_error">Could not read the folder.</string>
+    <string name="remove_folder">Remove folder from playlist</string>
+    <string name="add_pc">Add PC</string>
+    <string name="remove_pc">Disconnect PC</string>
+    <string name="end_title">When the video ends</string>
+    <string name="end_hold">Keep last frame</string>
+    <string name="end_next">Next item</string>
 </resources>

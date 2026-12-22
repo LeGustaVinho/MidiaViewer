@@ -27,7 +27,7 @@ import kotlinx.coroutines.*
 
 @Composable
 fun Viewer(s:Session,m:Media,activity:ComponentActivity){
-    val d=remember{Display()}
+    val d=remember{Display(s)}
     val v=remember{if(m.video) Video(activity,s,m) else null}
     var image by remember { mutableStateOf<Drawable?>(null) }
     var failed by remember {mutableStateOf(false)}
@@ -58,7 +58,7 @@ fun Viewer(s:Session,m:Media,activity:ComponentActivity){
     }
     LaunchedEffect(Unit) {
         if(v==null){
-            try { image=Stream.image(s.url(m)) }
+            try { image=Stream.image(s.url(m),activity) }
             catch(e:CancellationException){throw e}
             catch(e:ImageDecoder.DecodeException){s.incompatible(m)}
             catch(_:Exception){failed=true}
@@ -66,11 +66,8 @@ fun Viewer(s:Session,m:Media,activity:ComponentActivity){
     }
     LaunchedEffect(v,ready,d.aspect){if(ready)v?.aspect(d.aspect)}
     LaunchedEffect(v,ready,d.controls,d.locked) { if(ready) v?.subtitlesAboveControls(d.controls && !d.locked) }
-    LaunchedEffect(d.touch,d.dragging,d.controls,s.paused,d.boosted,ready,s.panel){
-        if(!d.dragging && !d.boosted){
-            delay(850);d.feedback=""
-            if(ready && !s.paused && s.panel=="") {delay(2400);d.controls=false}
-        }
+    LaunchedEffect(d.touch,d.dragging,d.boosted){
+        if(!d.dragging && !d.boosted) { delay(850);d.feedback="" }
     }
     LaunchedEffect(ready,s.auto,s.interval,s.panel,d.scale,d.dragging,foreground,d.touch){
         if(ready && foreground && v==null && s.auto && s.panel=="" && !d.dragging && d.scale==1f){
@@ -152,7 +149,7 @@ fun Viewer(s:Session,m:Media,activity:ComponentActivity){
             .background(Ink.copy(.9f),RoundedCornerShape(18.dp)).padding(18.dp),fontSize=20.sp)
     }
     if(s.panel=="options") Options(s,m,d,v)
-    if(v!=null && ready) Captions(s,m,v)
+    if(v!=null && ready && m.localUri==null) Captions(s,m,v)
 }
 
 @Composable
@@ -160,6 +157,7 @@ fun Options(s:Session,m:Media,d:Display,v:Video?) {
     Sheet(s,stringResource(R.string.options)) {
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text(m.name,color=Sea)
+            OutlinedButton({s.panel="mosaic"}){Text(stringResource(R.string.mosaic))}
             Text(listOf(stringResource(m.kindLabel),m.codec,m.folder,"%.1f MB".format(m.bytes/1048576.0)).filter{it.isNotBlank()}.joinToString("   ·   "),color=Dim)
             val aspects=listOf(stringResource(R.string.fit),stringResource(R.string.fill),stringResource(R.string.stretch),stringResource(R.string.original))
             Choice(aspects,aspects[d.aspect]){d.aspect=aspects.indexOf(it)}
@@ -179,14 +177,11 @@ fun Options(s:Session,m:Media,d:Display,v:Video?) {
                 Slider(s.volume,{s.volume=it;v.volume(it)})
                 Text(stringResource(R.string.brightness),color=Dim)
                 Slider(if(s.brightness<0).55f else s.brightness,{s.brightness=it},valueRange=.02f..1f)
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Checkbox(s.loop,{s.loop=it})
-                    Text(if(s.auto)stringResource(R.string.repeat_video_in_slideshow) else stringResource(R.string.repeat_video))
-                }
+                VideoEndChoices(s.currentEnd){s.currentEnd=it}
                 for(type in listOf("audio","sub")){
                     val tracks=v.tracks.filter{it.type==type}
                     Text(if(type=="audio")stringResource(R.string.audio) else stringResource(R.string.subtitles),color=Dim)
-                    if(type=="sub") FilledTonalButton({s.panel="captions"},enabled=v.loaded){
+                    if(type=="sub" && m.localUri==null) FilledTonalButton({s.panel="captions"},enabled=v.loaded){
                         Icon(Icons.Rounded.Subtitles,null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.cap_create))

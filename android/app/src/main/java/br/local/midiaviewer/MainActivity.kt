@@ -1,5 +1,8 @@
 package br.local.midiaviewer
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
@@ -28,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
+import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -68,7 +72,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+enum class VideoEnd(val label:Int) {
+    HOLD(R.string.end_hold), NEXT(R.string.end_next), REPEAT(R.string.repeat_video)
+}
+
 class Session {
+    val controls = mutableStateOf(true)
+    val touches = mutableIntStateOf(0)
+    var localLoading by mutableStateOf(false)
+    var hasFolder by mutableStateOf(false)
+    var mosaic by mutableIntStateOf(0)
+    var requested by mutableIntStateOf(4)
+
     var version by mutableStateOf("")
     var all by mutableStateOf(listOf<Media>())
     var visible by mutableStateOf(listOf<Media>())
@@ -79,11 +94,12 @@ class Session {
     var shuffle by mutableStateOf(false)
     var auto by mutableStateOf(false)
     var interval by mutableDoubleStateOf(3.0)
-    var manualLoop by mutableStateOf(true)
-    var autoLoop by mutableStateOf(false)
-    var loop: Boolean
-        get() = if (auto) autoLoop else manualLoop
-        set(value) { if (auto) autoLoop = value else manualLoop = value }
+    var manualEnd by mutableStateOf(VideoEnd.REPEAT)
+    var slideshowEnd by mutableStateOf(VideoEnd.NEXT)
+    var mosaicEnd by mutableStateOf(VideoEnd.NEXT)
+    var currentEnd: VideoEnd
+        get() = if (auto) slideshowEnd else manualEnd
+        set(value) { if (auto) slideshowEnd = value else manualEnd = value }
     var speed by mutableDoubleStateOf(1.0)
     var volume by mutableFloatStateOf(1f)
     var brightness by mutableFloatStateOf(-1f)
@@ -91,7 +107,7 @@ class Session {
     var epoch by mutableIntStateOf(0)
     var receivedAll by mutableStateOf(false)
     private var pending by mutableIntStateOf(0)
-    val complete get() = receivedAll && pending == 0
+    val complete get() = !localLoading && (receivedAll || version.isEmpty()) && pending == 0
     private var waiting = false
     var cursor = 0
     var base = ""
@@ -99,15 +115,38 @@ class Session {
     var paused by mutableStateOf(false)
     var message by mutableStateOf<Int?>(null)
     val captionJobs = mutableStateMapOf<Int,String>()
-    fun url(m:Media, thumb:Boolean=false) = "$base/v1/"+(if(thumb)"thumb" else "media")+"/$version/${m.id}"
+    fun url(m:Media, thumb:Boolean=false) = m.localUri ?: "$base/v1/"+(if(thumb)"thumb" else "media")+"/$version/${m.id}"
+    fun removeSource(local: Boolean) {
+        fun keep(m: Media) = (m.localUri != null) != local
+        val removed = item?.let { !keep(it) } == true
+        all = all.filter(::keep)
+        visible = visible.filter(::keep)
+        cycle.retain(::keep)
+        queue = cycle.list
+        if (local) {
+            localLoading=false
+            hasFolder=false
+        } else {
+            captionJobs.clear()
+            version=""
+            cursor=0
+            pending=0
+            receivedAll=false
+        }
+        if (removed) open(queue.getOrNull(cycle.pos + 1) ?: queue.firstOrNull())
+        if (!hasFolder && version.isEmpty()) {
+            filter=Filter()
+            panel=""
+            mosaic=0
+            open(null)
+        }
+        resumeWaiting()
+    }
     fun accept(page: Page) {
         if (version != page.version) {
-            captionJobs.clear()
+            removeSource(local=false)
             version = page.version
-            all = emptyList(); visible = emptyList(); filter = Filter()
-            cycle.reset(emptyList(),shuffle)
-            queue = emptyList()
-            panel = ""; open(null); message = null; pending = 0
+            message = null
         }
         cursor = page.next
         receivedAll = page.complete
@@ -146,6 +185,7 @@ class Session {
     fun open(m:Media?, fromGallery:Boolean=false) {
         waiting=false
         if (message == R.string.looking_for_more_media) message=null
+        if (item==null || m==null) controls.value=true
         item=m; panel=""; epoch++; resume=0.0; paused=false
         if (m!=null) {
             cycle.select(m, fromGallery, shuffle)
@@ -174,7 +214,23 @@ class Session {
 
 @Composable
 fun App(activity: MainActivity) {
-    val s = remember { Session() }
+    val playback = remember { activity.getSharedPreferences("playback",0) }
+    val s = remember {
+        fun read(key:String,default:VideoEnd) =
+            VideoEnd.entries.firstOrNull { it.name==playback.getString(key,null) } ?: default
+        Session().apply {
+            manualEnd=read("manualEnd",manualEnd)
+            slideshowEnd=read("slideshowEnd",slideshowEnd)
+            mosaicEnd=read("mosaicEnd",mosaicEnd)
+        }
+    }
+    LaunchedEffect(s.manualEnd,s.slideshowEnd,s.mosaicEnd) {
+        playback.edit {
+            putString("manualEnd",s.manualEnd.name)
+            putString("slideshowEnd",s.slideshowEnd.name)
+            putString("mosaicEnd",s.mosaicEnd.name)
+        }
+    }
     val compatibility = remember { Compatibility(activity.applicationContext) }
     var endpoint by remember { mutableStateOf<String?>(null) }
     var retry by remember { mutableIntStateOf(0) }
@@ -188,9 +244,39 @@ fun App(activity: MainActivity) {
     val prefs = remember { activity.getSharedPreferences("network",0) }
     var address by remember { mutableStateOf(prefs.getString("host","").orEmpty().takeUnless { it.contains("127.0.0.1") }.orEmpty()) }
     var inputError by remember { mutableStateOf(false) }
+    var folder by remember { mutableStateOf<android.net.Uri?>(null) }
+    var scanId by remember { mutableIntStateOf(0) }
+    var choosePC by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            if (!connected) { searching=false; endpoint=null; retry++ }
+            if (s.hasFolder) s.removeSource(local=true)
+            s.hasFolder=true
+            s.localLoading=true
+            folder=uri
+            scanId++
+            choosePC=false
+            grid.requestScrollToItem(0)
+        }
+    }
+    LaunchedEffect(scanId) {
+        val uri=folder ?: return@LaunchedEffect
+        val request=scanId
+        try {
+            localFolder(activity,uri).collect { batch ->
+                ensureActive()
+                if (request==scanId) s.append(batch,0)
+            }
+        } catch (e: CancellationException) { throw e }
+          catch (_: Exception) { s.message=R.string.folder_error }
+        if (request==scanId) {
+            s.localLoading=false
+            s.resumeWaiting()
+        }
+    }
     fun disconnect() {
-        s.open(null); s.version=""; s.cursor=0; s.receivedAll=false
-        s.all=emptyList(); s.visible=emptyList(); s.queue=emptyList(); s.cycle.reset(emptyList(),false)
+        s.removeSource(local=false)
+        if (s.panel=="stop") s.panel=""
         connected=false
         Stream.clear()
     }
@@ -262,6 +348,7 @@ fun App(activity: MainActivity) {
                 s.accept(page)
                 if(page.items.isNotEmpty()) batches.send(page)
                 connected=true
+                choosePC=false
                 errors=0
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {
@@ -270,24 +357,39 @@ fun App(activity: MainActivity) {
                 if (stopping) continue
                 if (connected && errors++ < 1) { delay(350); continue }
                 checks?.cancel()
+                val reconnect = s.hasFolder && (connected || errors > 0)
                 disconnect()
                 status=R.string.pc_unavailable
-                return@LaunchedEffect
+                if (!reconnect) return@LaunchedEffect
+                errors=2
+                delay(4000)
             }
         }
     }
-    val playing=s.item!=null
+    val playing=s.item!=null || s.mosaic>0
+    // Keep the inactivity timer outside the item key so short slides cannot reset it.
+    LaunchedEffect(playing,s.controls.value,s.touches.intValue,s.paused,s.panel,s.mosaic) {
+        if (playing && s.mosaic==0 && s.controls.value && !s.paused && s.panel.isEmpty()) {
+            delay(3250)
+            s.controls.value=false
+        }
+    }
     LaunchedEffect(s.panel) { s.resumeWaiting() }
     LaunchedEffect(playing) {
         val control = WindowCompat.getInsetsController(activity.window,activity.window.decorView)
         control.systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (playing) control.hide(WindowInsetsCompat.Type.systemBars()) else control.show(WindowInsetsCompat.Type.systemBars())
     }
-    BackHandler(playing || s.panel!="") {
-        if(s.panel!="") s.panel="" else s.open(null)
+    BackHandler(playing || s.panel!="" || choosePC) {
+        when {
+            choosePC -> choosePC=false
+            s.panel!="" -> s.panel=""
+            s.mosaic>0 -> s.mosaic=0
+            else -> s.open(null)
+        }
     }
     Box(Modifier.fillMaxSize()) {
-        if (!connected) Connect(stringResource(status),address,inputError,{ address=it;inputError=false },{
+        if (!connected && (!s.hasFolder || choosePC)) Connect(stringResource(status),address,inputError,{picker.launch(null)},if(s.hasFolder) ({choosePC=false}) else null,{ address=it;inputError=false },{
             val host=br.local.midiaviewer.endpoint(address)
             inputError=host==null
             if(host!=null) {
@@ -296,9 +398,12 @@ fun App(activity: MainActivity) {
             }
         },{searching=true;endpoint=null;retry++})
         else {
-            s.item?.let { m ->
-                key(s.version,s.epoch) { Viewer(s,m,activity) }
-            } ?: Gallery(s,grid,stop={
+            if (s.mosaic>0) Mosaic(s,activity)
+            else s.item?.let { m ->
+                key(m.key,s.epoch) { Viewer(s,m,activity) }
+            } ?: Gallery(s,grid,connected,openFolder={picker.launch(null)},removeFolder={
+                folder=null;scanId++;s.removeSource(local=true)
+            },addPC={choosePC=true;searching=true;endpoint=null;retry++},stop={
                 stopError=null
                 s.panel="stop"
             }) {
@@ -306,6 +411,7 @@ fun App(activity: MainActivity) {
                 status=R.string.choose_another_pc
             }
             when(s.panel) {
+                "mosaic" -> MosaicDialog(s,activity)
                 "filter" -> Filters(s) { grid.requestScrollToItem(0) }
                 "queue" -> Playlist(s)
                 "slides" -> Slideshow(s)
@@ -344,11 +450,18 @@ fun Action(label:String, icon: ImageVector, active:Boolean=false, click:()->Unit
 }
 
 @Composable
-fun Connect(status:String,address:String,error:Boolean,edit:(String)->Unit,connect:()->Unit,search:()->Unit) {
+fun Connect(status:String,address:String,error:Boolean,openFolder:()->Unit,back:(()->Unit)?,edit:(String)->Unit,connect:()->Unit,search:()->Unit) {
     Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()),contentAlignment=Alignment.Center) {
         Column(Modifier.widthIn(max=460.dp).padding(26.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
             Image(painterResource(R.drawable.midia),null,Modifier.size(70.dp))
             Text("MidiaViewer",fontSize=32.sp,fontWeight=FontWeight.Bold)
+            if (back!=null) TextButton(back){ Text(stringResource(R.string.gallery)) }
+            else Button(openFolder,Modifier.fillMaxWidth()){
+                Icon(Icons.Rounded.FolderOpen,null)
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.open_folder))
+            }
+            HorizontalDivider()
             Text(status,color=Sea,fontSize=18.sp)
             Text(stringResource(R.string.on_the_pc_open_a_folder_and),color=Dim)
             Button(onClick=search,modifier=Modifier.fillMaxWidth()) {
@@ -365,37 +478,45 @@ fun Connect(status:String,address:String,error:Boolean,edit:(String)->Unit,conne
 }
 
 @Composable
-fun Gallery(s:Session,grid:LazyGridState,stop:()->Unit,disconnect:()->Unit) {
+fun Gallery(s:Session,grid:LazyGridState,connected:Boolean,openFolder:()->Unit,
+            removeFolder:()->Unit,addPC:()->Unit,stop:()->Unit,disconnect:()->Unit) {
+    val context=LocalContext.current
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(start=16.dp,end=4.dp),verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(vertical=10.dp)) {
                 Text("MidiaViewer",fontWeight=FontWeight.Bold,fontSize=20.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                 val count = s.visible.size
-                Text("●  Wi-Fi  ·  "+pluralStringResource(R.plurals.item_count,count,count),fontSize=12.sp,color=Sea)
+                val source = listOfNotNull(if(s.hasFolder) stringResource(R.string.phone) else null, if(connected) "Wi-Fi" else null).joinToString(" + ")
+                Text("$source  ·  "+pluralStringResource(R.plurals.item_count,count,count),fontSize=12.sp,color=Sea)
             }
             Action(stringResource(R.string.filters),Icons.Rounded.Tune,s.filter!=Filter()){s.panel="filter"}
             Action(stringResource(R.string.shuffle),Icons.Rounded.Shuffle,s.shuffle){s.mix()}
             Action(stringResource(R.string.playlist),Icons.AutoMirrored.Rounded.QueueMusic){s.panel="queue"}
-            Action(stringResource(R.string.stop_pc_sharing),Icons.Rounded.WifiOff,click=stop)
+            if(connected) Action(stringResource(R.string.stop_pc_sharing),Icons.Rounded.WifiOff,click=stop)
         }
         if(!s.complete) LinearProgressIndicator(Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal=10.dp),
             horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            AssistChip({s.panel="mosaic"},{Text(stringResource(R.string.mosaic))},
+                enabled=s.queue.isNotEmpty(),leadingIcon={Icon(Icons.Rounded.GridView,null)})
+            AssistChip(openFolder,{Text(stringResource(R.string.open_folder))},leadingIcon={Icon(Icons.Rounded.FolderOpen,null)})
+            if(!connected) AssistChip(addPC,{Text(stringResource(R.string.add_pc))})
             FilterKind.entries.forEach { type ->
                 FilterChip(s.filter.kind==type,{s.applyFilter(s.filter.copy(kind=type));grid.requestScrollToItem(0)},{Text(stringResource(type.label))})
             }
             AssistChip({s.panel="slides"},{Text(stringResource(R.string.slideshow))},leadingIcon={Icon(Icons.Rounded.Slideshow,null)})
             if(s.filter!=Filter()) AssistChip({s.applyFilter(Filter())},{Text(stringResource(R.string.clear_filters))})
-            AssistChip(disconnect,{Text(stringResource(R.string.switch_pc))})
+            if(connected) AssistChip(disconnect,{Text(stringResource(if(s.hasFolder) R.string.remove_pc else R.string.switch_pc))})
+            if(s.hasFolder) AssistChip(removeFolder,{Text(stringResource(R.string.remove_folder))})
         }
         if (s.visible.isEmpty()) Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
             Text(when { !s.complete -> stringResource(R.string.loading_library);s.all.isEmpty() -> stringResource(R.string.no_supported_media);else -> stringResource(R.string.no_results) },color=Dim)
         }
         LazyVerticalGrid(GridCells.Adaptive(116.dp),state=grid,contentPadding=PaddingValues(6.dp),
             horizontalArrangement=Arrangement.spacedBy(4.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            items(s.visible,key={s.version + ":" + it.id}) { m ->
+            items(s.visible,key={it.key}) { m ->
                 val url=s.url(m,true)
-                val bitmap by produceState<android.graphics.Bitmap?>(null,url){ value=Stream.thumbnail(url) }
+                val bitmap by produceState<android.graphics.Bitmap?>(null,url){ value=Stream.thumbnail(url,context) }
                 Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(9.dp)).background(Slate).clickable{s.open(m,true)}) {
                     if(bitmap!=null) Image(bitmap!!.asImageBitmap(),m.name,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
                     else Icon(if(m.video)Icons.Rounded.Movie else Icons.Rounded.Photo,m.name,Modifier.align(Alignment.Center), tint=Dim)

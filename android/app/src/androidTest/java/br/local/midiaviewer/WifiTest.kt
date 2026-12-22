@@ -28,11 +28,11 @@ class WifiTest {
             assertEquals(listOf("frame.png","movie.mp4","loop.gif","short.mkv"), session.visible.map { it.name })
             for (m in session.visible) {
                 assertEquals("",m.folder)
-                assertNotNull(m.name, Stream.thumbnail(session.url(m,true)))
+                assertNotNull(m.name, Stream.thumbnail(session.url(m,true),context))
                 if (m.video) {
                     assertTrue(m.name, compatibility.probe(session.url(m)))
                 } else {
-                    val image = Stream.image(session.url(m))
+                    val image = Stream.image(session.url(m),context)
                     assertEquals(m.name, m.ext=="gif", image is Animatable)
                     assertEquals(m.width,image.intrinsicWidth)
                     assertEquals(m.height,image.intrinsicHeight)

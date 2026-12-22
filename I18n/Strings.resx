@@ -367,4 +367,17 @@
   <data name="cap_cli_fallback" xml:space="preserve"><value>A CLI não concluiu a revisão. Foi salva a versão local.</value></data>
   <data name="cap_codex" xml:space="preserve"><value>Revisando e traduzindo com Codex CLI</value></data>
   <data name="cap_antigravity" xml:space="preserve"><value>Revisando e traduzindo com Antigravity CLI</value></data>
+  <data name="mosaic" xml:space="preserve"><value>Mosaico</value></data>
+  <data name="mosaic_count" xml:space="preserve"><value>Mídias simultâneas</value></data>
+  <data name="mosaic_start" xml:space="preserve"><value>Iniciar mosaico</value></data>
+  <data name="mosaic_mute" xml:space="preserve"><value>Silenciar ou ativar som</value></data>
+  <data name="mosaic_next" xml:space="preserve"><value>Próxima mídia</value></data>
+  <data name="mosaic_hint" xml:space="preserve"><value>Mosaico  ·  M</value></data>
+  <data name="mosaic_range" xml:space="preserve"><value>Escolha de 2 a {0} mídias. A grade se adapta aos arquivos disponíveis.</value></data>
+  <data name="mosaic_keys" xml:space="preserve"><value>Espaço  ·  Pausar tudo     F11  ·  Tela cheia     Esc  ·  Sair</value></data>
+  <data name="end_title" xml:space="preserve"><value>Ao terminar o vídeo</value></data>
+  <data name="end_hold" xml:space="preserve"><value>Manter o último quadro</value></data>
+  <data name="end_next" xml:space="preserve"><value>Próxima mídia</value></data>
+  <data name="end_hold_short" xml:space="preserve"><value>Ficar no fim</value></data>
+  <data name="end_repeat_short" xml:space="preserve"><value>Repetir</value></data>
 </root>

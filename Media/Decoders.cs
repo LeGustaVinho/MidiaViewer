@@ -28,7 +28,7 @@ public static class Decoders
         return item.Metadata = VideoInfo.Read(item.Path);
     }
 
-    public static Task<BitmapSource> Read(Entry item, bool thumb, CancellationToken ct) => Task.Run(async () =>
+    public static Task<BitmapSource> Read(Entry item, bool thumb, CancellationToken ct, uint maxEdge = 0) => Task.Run(async () =>
     {
         await PhotoSlots.WaitAsync(ct);
         try
@@ -50,6 +50,7 @@ public static class Decoders
                 item.Metadata = new((int)image.Width, (int)image.Height, 0, string.Join(Environment.NewLine, tags));
             }
             if (thumb) image.Thumbnail(352, 256);
+            else if (maxEdge > 0 && Math.Max(image.Width, image.Height) > maxEdge) image.Resize(maxEdge, maxEdge);
             if (image.ColorSpace == ColorSpace.CMYK) image.ColorSpace = ColorSpace.sRGB;
             ct.ThrowIfCancellationRequested();
             using var pixels = image.GetPixels();

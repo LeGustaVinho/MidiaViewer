@@ -42,7 +42,7 @@ public partial class MainWindow
                 if (!slider.IsMouseCaptured) return;
                 e.Handled = true;
                 MoveTo(e);
-                if (slider == Seek && player is { IsSeekable: true }) player.Position = (float)Seek.Value;
+                if (slider == Seek && player is { IsSeekable: true }) { heldAtEnd = false; player.Position = (float)Seek.Value; }
                 slider.ReleaseMouseCapture();
             };
             slider.LostMouseCapture += (_, _) => { if (slider == Seek) seeking = false; };
@@ -94,6 +94,7 @@ public partial class MainWindow
 
     Button MenuAnchor => menu switch
     {
+        "endMenu" => LoopBtn,
         "audioMenu" => AudioBtn,
         "subMenu" => SubtitleBtn,
         "speedMenu" => Speed,
@@ -151,7 +152,13 @@ public partial class MainWindow
             button.Click += (_, _) => { HideMenu(); select(); Refresh(); };
             panel.Children.Add(button);
         }
-        if (menu == "aspectMenu")
+        if (menu == "endMenu")
+        {
+            MenuTitle.Text = Ui.Text("end_title");
+            foreach (var mode in Enum.GetValues<VideoEnd>())
+                Option(Choices, mode.Label(), prefs.CurrentEnd == mode, () => prefs.CurrentEnd = mode);
+        }
+        else if (menu == "aspectMenu")
         {
             MenuTitle.Text = Ui.Text("aspect_ratio");
             foreach (var mode in Enum.GetValues<FitMode>())

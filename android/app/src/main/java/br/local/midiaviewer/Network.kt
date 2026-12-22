@@ -1,6 +1,7 @@
 package br.local.midiaviewer
 
 import android.content.Context
+import androidx.core.net.toUri
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
@@ -115,23 +116,31 @@ object Stream {
             for (i in 0 until array.length()) {
                 val o = array.getJSONObject(i)
                 val m = Media(o.getInt("id"),o.getString("name"),o.getString("folder"),o.getBoolean("video"),
-                    o.getLong("bytes"),o.getInt("width"),o.getInt("height"),o.getLong("duration"),o.optString("codec"))
+                    o.getLong("bytes"),o.getInt("width"),o.getInt("height"),o.getLong("duration"),o.optString("codec"),catalog=revision)
                 add(m)
             }
         }
         Page(revision,start,start+array.length(),doc.getBoolean("complete"),data)
     }
-    suspend fun thumbnail(url: String): Bitmap? = withContext(thumbJobs) {
+    suspend fun thumbnail(url: String, context: Context): Bitmap? = withContext(thumbJobs) {
         thumbs.get(url) ?: try {
-            val data = get(url, 2L*1024*1024)
-            BitmapFactory.decodeByteArray(data,0,data.size)?.also { thumbs.put(url,it) }
-        } catch (_: IOException) { null }
+            val bitmap = if (url.startsWith("content:")) {
+                context.contentResolver.loadThumbnail(url.toUri(), android.util.Size(320,320), null)
+            } else {
+                val data = get(url, 2L*1024*1024)
+                BitmapFactory.decodeByteArray(data,0,data.size)
+            }
+            bitmap?.also { thumbs.put(url,it) }
+        } catch (e: CancellationException) { throw e }
+          catch (_: Exception) { null }
     }
-    suspend fun image(url: String): Drawable = withContext(Dispatchers.IO) {
-        val data = get(url, MAX_IMAGE_BYTES)
-        ImageDecoder.decodeDrawable(ImageDecoder.createSource(ByteBuffer.wrap(data))) { decoder, info, _ ->
+    suspend fun image(url: String, context: Context, edge: Int = 4096): Drawable = withContext(Dispatchers.IO) {
+        val source = if (url.startsWith("content:"))
+            ImageDecoder.createSource(context.contentResolver, url.toUri())
+        else ImageDecoder.createSource(ByteBuffer.wrap(get(url, MAX_IMAGE_BYTES)))
+        ImageDecoder.decodeDrawable(source) { decoder, info, _ ->
             val largest = maxOf(info.size.width, info.size.height)
-            if (largest > 4096) decoder.setTargetSampleSize((largest+4095)/4096)
+            if (largest > edge) decoder.setTargetSampleSize((largest+edge-1)/edge)
         }
     }
 }

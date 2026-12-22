@@ -57,6 +57,15 @@ public static class Program
         order.Append();
         order.Move(1); order.MarkFailed();
         Check(order.Move(1) == -1, "failed only item");
+        var pool = new MosaicQueue();
+        var clips = Enumerable.Range(0, 5).Select(i => new Entry($"{i}.mp4", $"{i}.mp4", 100, true)).ToArray();
+        pool.Update(clips, null);
+        var visible = clips.Take(4).ToList();
+        Check(pool.Take(visible) == clips[4], "mosaic takes only free file");
+        visible[0] = clips[4];
+        Check(pool.Take(visible) == clips[0], "mosaic wraps without duplicates");
+        pool.Reject(clips[0]);
+        Check(pool.Take(visible) == null, "repeat current when all playable items are busy");
         var video = new Entry(@"D:\test\clip.mkv", @"test\clip.mkv", 1048576, true);
         var f = new Filter { Kind = 2, Extensions = ["MKV"], MinSeconds = 30, Orientation = 2, Include = ["test"], MaxMb = 2 };
         Check(f.MatchesFile(video) && f.MatchesDetails(new(720, 1280, 31000)) && !f.MatchesDetails(new(720, 1280, 20000)) && !f.MatchesDetails(new(1280, 720, 31000)), "combined filters");
@@ -349,6 +358,55 @@ public static class Program
                     catch (Exception ex) { Console.WriteLine(file.Name + " ERROR " + ex.Message); }
                 }
                 var clip = files.First(x => x.Extension == "mp4");
+                if (fixtures)
+                {
+                    Click("mosaic");
+                    Check(Field<Grid>("Sheet").IsVisible, "mosaic action");
+                    Run("close");
+                    var sample = new[] { clip, files.First(f => f.Extension=="mkv"), files.First(f => f.Extension=="png") };
+                    var mosaicPrefs = new Preferences { Muted=true, Gallery=true, MosaicCount=2, MosaicEnd=VideoEnd.Hold };
+                    var host = new MainWindow(sample.Select(f=>f.Path).ToArray(), mosaicPrefs)
+                    {
+                        ShowActivated=false, ShowInTaskbar=false,
+                        WindowStartupLocation=WindowStartupLocation.Manual, Width=740, Height=490, Left=-5000
+                    };
+                    try
+                    {
+                        host.Show();
+                        var sequence = (PlaybackOrder)typeof(MainWindow).GetField("order",flags)!.GetValue(host)!;
+                        await Until(() => sequence.Complete && sequence.Count==3, "mosaic sample scanned");
+                        typeof(MainWindow).GetMethod("EnterMosaic",flags)!.Invoke(host,null);
+                        await Until(() => Children<MosaicTile>(host).Count()==2, "mosaic inside main window");
+                        var mosaic=Children<MosaicView>(host).Single();
+                        Check(Window.GetWindow(mosaic)==host && !host.Surface.IsVisible, "mosaic shares main viewport");
+                        var views = Children<MosaicTile>(mosaic).ToList();
+                        Player? Active(MosaicTile tile) => Children<LibVLCSharp.WPF.VideoView>(tile).First().MediaPlayer;
+                        await Until(() => views.Count==2 && views.All(t=>Active(t)?.IsPlaying==true), "two simultaneous videos");
+                        var firstPlayer = Active(views[0]);
+                        await Until(() => !string.IsNullOrEmpty(Active(views[0])?.CropGeometry), "mosaic fills video frame");
+                        mosaic.ToggleFit();
+                        mosaic.ToggleFit();
+                        var secondPlayer = Active(views[1])!;
+                        await Until(() => secondPlayer.State==VLCState.Paused && secondPlayer.Time>900,
+                            "mosaic holds last frame");
+                        Check(secondPlayer.VoutCount>0 && firstPlayer!.IsPlaying, "hold keeps video surface and sibling running");
+                        mosaicPrefs.MosaicEnd = VideoEnd.Repeat;
+                        await Until(() => Active(views[1])!=secondPlayer && Active(views[1])?.IsPlaying==true,
+                            "mosaic replays same video");
+                        mosaicPrefs.MosaicEnd = VideoEnd.Next;
+                        await Until(() => views[1].Item.Path==sample[2].Path && Children<Image>(views[1]).Any(i=>i.Source!=null),
+                            "short mosaic clip advances to a new photo");
+                        Check(Active(views[0])==firstPlayer && firstPlayer!.IsPlaying, "longer clip stays playing");
+                        Children<Slider>(views[1]).First().Value=30;
+                        Check(Children<Slider>(views[0]).First().Value!=30, "independent mosaic levels");
+                    }
+                    finally
+                    {
+                        typeof(MainWindow).GetMethod("ExitMosaic",flags)!.Invoke(host,null);
+                        Check(!Children<MosaicView>(host).Any() && host.Surface.IsVisible, "exit mosaic restores viewer");
+                        host.Close();
+                    }
+                }
                 var info = Decoders.Probe(clip, default);
                 Check(info.Width > 0 && info.Milliseconds > 0, "video metadata " + info);
                 var thumb = await Decoders.VideoThumb(clip, default);
@@ -535,8 +593,9 @@ public static class Program
                 Click("speedMenu"); await Task.Delay(100); Capture("speed-small"); ChooseOption(5);
                 Check(prefs.Speed == 1.5f, "speed menu");
                 Click("speedMenu"); ChooseOption(3);
-                Click("loop"); Check(!prefs.RepeatManual, "disable manual loop");
-                Click("loop");
+                Click("endMenu"); ChooseOption(1);
+                Check(prefs.ManualEnd==VideoEnd.Next, "manual advance selectable");
+                Click("endMenu"); ChooseOption(2);
                 Click("frame"); Check(Field<bool>("paused"), "frame pauses");
                 Click("play");
                 foreach (var seconds in new[] { 5, 10, 30 })
@@ -571,20 +630,27 @@ public static class Program
                 Run("full"); await Task.Delay(250); Run("full");
                 Select(files.First(x => x.Extension == "mkv"));
                 await Until(() => Field<bool>("ready"), "short video");
+                Field<Grid>("Hud").Visibility=Visibility.Collapsed;
                 var original = Field<Player>("player");
                 await Until(() => Field<bool>("ready") && Field<Player>("player") != original, "manual loop");
                 Check(files[order.Current].Extension == "mkv", "same video on loop");
-                Click("loop");
-                await Until(() => Field<bool>("paused") && Field<bool>("ready") && !Field<Player>("player").IsPlaying, "manual end without repeat");
-                Click("loop");
+                Check(!Field<Grid>("Hud").IsVisible, "loop preserves hidden controls");
+                w.GetType().GetMethod("Reveal", flags)!.Invoke(w,null);
+                Click("endMenu"); ChooseOption(0);
+                var lastFrame = Field<Player>("player");
+                Field<Grid>("Hud").Visibility=Visibility.Collapsed;
+                await Until(() => Field<bool>("heldAtEnd") && lastFrame.State==VLCState.Paused, "hold at video end");
+                Check(lastFrame.Time>900 && lastFrame.VoutCount>0 && !Field<Grid>("Hud").IsVisible, "last frame stays visible without controls");
                 Run("auto");
-                Check(!prefs.RepeatAutomatic, "automatic mode has separate repeat setting");
-                Click("loop"); Click("play");
+                Check(prefs.SlideshowEnd==VideoEnd.Next, "automatic mode has separate end setting");
+                Click("endMenu"); ChooseOption(2); Click("play");
                 var repeating = Field<Player>("player");
                 await Until(() => Field<bool>("ready") && Field<Player>("player") != repeating, "repeat in automatic mode");
                 Check(files[order.Current].Extension == "mkv", "same clip in automatic repeat");
-                Click("loop");
+                Click("endMenu"); ChooseOption(1);
+                Field<Grid>("Hud").Visibility=Visibility.Collapsed;
                 await Until(() => files[order.Current].Extension != "mkv" && Field<bool>("ready"), "automatic end");
+                Check(!Field<Grid>("Hud").IsVisible, "automatic advance preserves hidden controls");
                 Run("auto");
                 Select(files.First(x => x.Name == "broken.jpg"));
                 await Until(() => Field<bool>("ready") && files[order.Current].Name != "broken.jpg", "skip corrupt photo");
@@ -601,6 +667,8 @@ public static class Program
                 Run("shuffle");
                 Select(photo);
                 await Until(() => Field<bool>("ready"), "playlist photo ready");
+                // Simulate pointer input before trying to click an auto-hidden toolbar.
+                w.GetType().GetMethod("Reveal", flags)!.Invoke(w,null);
                 Click("playlist");
                 await Task.Delay(350); Capture("playlist");
                 Check(At(queue.SelectedIndex) == photo, "playlist current");

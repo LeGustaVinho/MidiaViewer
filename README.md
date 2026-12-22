@@ -1,6 +1,6 @@
 # MidiaViewer
 
-Browse photos, animated GIFs, and videos together on Windows. Filter a folder, play a slideshow, or generate and translate subtitles on your PC. The optional Android companion lets you browse the same files and request subtitles over your local network.
+Browse photos, animated GIFs, and videos on Windows and Android. Watch multiple items in a mosaic, shuffle a playlist, or play a slideshow. Android can open a folder on the phone, stream a Windows library, or combine both. Windows handles subtitle generation and translation.
 
 [Quick start](#quick-start) · [Subtitles](#generate-or-translate-subtitles) · [Android setup](#stream-to-android) · [Controls](#controls) · [Formats](#media-formats) · [Troubleshooting](#troubleshooting) · [Build from source](#build-from-source)
 
@@ -13,7 +13,7 @@ Browse photos, animated GIFs, and videos together on Windows. Filter a folder, p
 | Platform | Requirements | How to start |
 | --- | --- | --- |
 | Windows | Windows x64 | Open `MidiaViewer.exe` in the portable folder. The package includes .NET and the VLC playback engine. |
-| Android companion | Android 10 or later, ARM64 (`arm64-v8a`), and a Windows PC running MidiaViewer | Install the `MidiaViewer-Android.apk` test build and [connect to the PC](#stream-to-android) on the same private network. |
+| Android | Android 10 or later, ARM64 (`arm64-v8a`) | Install `MidiaViewer-Android.apk` and choose **Open phone folder** or [connect to the PC](#stream-to-android). |
 
 If you cloned the repository, [build the packages](#build-from-source) first. The `dist` directory is excluded from version control.
 
@@ -51,11 +51,30 @@ Press `Shift+G` to see the playlist for the current filters. Click an entry to j
 
 Press `R` to shuffle and jump to another item. Each item appears once per cycle. Files discovered during a scan join the unplayed part of the playlist. Press `Shift+R` for a new order or `R` again to return to folder order without leaving the current item.
 
+### Watch a mosaic
+
+On Windows, press **M** or choose **Mosaic** next to the Wi-Fi button. On Android, choose **Mosaic** in the gallery or under **Options** while viewing a file. Enter a count starting at two. The app estimates a limit from memory. If several large videos stutter, try fewer tiles.
+
+The mosaic stays in the main window. The grid uses the current filtered playlist and sizes rows or columns to match the media. **Fill** crops the edges to cover each tile without stretching the image. Choose **Fit** to see the entire image. Each tile advances independently. Photos and GIFs use the slideshow interval. A tile repeats its own file if all other files are on screen. Playback changes leave hidden controls hidden.
+
+- **Windows** — Move the pointer to show each tile’s volume, mute, and next controls. Press **Space** to pause or resume, **F11** for full screen, or **Esc** to exit.
+- **Android** — Tap a tile to select it. Its volume, mute, and next controls appear at the bottom. Tap the selected tile again to hide or show the controls. The pause button affects all tiles. Use Back to exit.
+
 ### Adjust the view and timing
 
 - **Photos and GIFs.** Zoom, pan, rotate, or mirror the view without changing the original file. Choose **Original** for actual pixels. Clicking the zoom percentage resets zoom within the current display mode.
 - **Videos.** Drag the timeline to seek, step through individual frames, change speed from 0.25× to 4×, or select available audio and subtitle tracks.
-- **Slideshows.** Set the interval from 0.1 to 86,400 seconds per photo. Opening the gallery pauses the slideshow. Windows remembers separate video repeat settings for manual playback and slideshows. By default, manual playback loops and slideshows advance.
+- **Slideshows.** Set the interval from 0.1 to 86,400 seconds per photo. Opening the gallery pauses the slideshow. Both apps remember separate video end settings for manual playback, slideshows and mosaics. By default, manual playback loops and the other two modes advance.
+
+### Choose what happens when a video ends
+
+On Windows, open the end action menu during a video or press **Shift+T** to cycle through the choices. On Android, open **Options** during playback or use the slideshow dialog. For a mosaic, choose the action when setting the tile count. The setting applies independently to each video.
+
+- **Keep last frame** leaves the final image on screen. Press Play to restart, or use the replay button on a finished mosaic tile.
+- **Next item** advances to the next available photo, GIF, or video in playlist order.
+- **Repeat video** restarts the same clip.
+
+Photos and GIFs keep their existing slideshow timing. Automatic transitions preserve hidden controls.
 
 ## Generate or translate subtitles
 
@@ -100,6 +119,13 @@ Choose [Codex CLI](https://developers.openai.com/codex/noninteractive/) or [Anti
 
 Whisper still processes the audio on the PC. MidiaViewer passes batches of text, including alternate readings, surrounding dialogue and draft translations, to the selected CLI over standard input. The CLI can send the text to its provider using your account and quota. The app leaves file paths, filenames, timestamps, audio and video out of those requests. A failed CLI, timeout or invalid batch leaves the local draft intact. The Windows dialog reports that fallback. Android and the sharing API cannot select either CLI.
 
+## Play local and mixed playlists on Android
+
+1. Choose **Open phone folder** on the connection screen or in the gallery. Grant access to a folder in the system picker. The app scans its subfolders for media.
+2. Tap **Shuffle**, then **Playlist** to view the numbered order and file sources. Tap an item to play it or reshuffle the queue. You can do this with the PC turned off.
+3. To include Windows files, tap **Add PC** and connect to a shared library. If a PC is already connected, opening a phone folder adds it to the same playlist. Scroll the gallery controls to disconnect the PC or remove the folder from the playlist.
+4. If the PC becomes unavailable, local playback continues. The app skips unavailable files and retries the connection in a mixed session. Generating subtitles still requires a video shared by the PC.
+
 ## Stream to Android
 
 > [!WARNING]
@@ -114,7 +140,7 @@ While sharing is active, opening another folder or file selection on Windows **r
 
 | To end a session | What to do |
 | --- | --- |
-| Disconnect only this phone | Scroll through the gallery filter row and tap **Switch PC**. |
+| Disconnect only this phone | Scroll through the gallery filter row and tap **Switch PC** or **Disconnect PC** in a mixed session. |
 | Disconnect everyone from Windows | Choose **Stop sharing** in the Wi-Fi panel or close MidiaViewer. Minimizing keeps sharing active. |
 | Disconnect everyone from Android | Tap the crossed-out Wi-Fi icon in the gallery and confirm **Stop on PC**. This requires Windows app version 1.0.2 or later. The desktop app stays open. |
 
@@ -172,7 +198,7 @@ On Windows, press `F1` or `Tab` to open the searchable shortcut guide. Search fo
 | `3` / `4` | Decrease / increase speed |
 | `Ctrl+F` | Pause and advance one frame |
 | `Ctrl+X` / `Ctrl+Z` | Cycle audio / subtitle tracks |
-| `Shift+T` | Toggle video repeat for the current playback mode |
+| `Shift+T` | Cycle through the three video end actions for the current mode |
 
 </details>
 
@@ -205,7 +231,7 @@ The Windows scanner recognizes the following file extensions. Playback, seeking,
 | Images and animated GIFs | `jpg`, `jpeg`, `jfif`, `png`, `bmp`, `gif`, `webp`, `tif`, `tiff`, `heic`, `heif`, `avif` |
 | Video | `mp4`, `mkv`, `avi`, `mov`, `wmv`, `webm`, `m4v`, `flv`, `mpeg`, `mpg`, `ts`, `m2ts`, `3gp`, `vob`, `ogv`, `mts`, `m2v`, `3g2`, `asf` |
 
-**Android** streams video in its original format without transcoding. The companion hides files it identifies as incompatible, including TIFF images and images over 128 MiB. HEIF and AVIF support depends on the device. Large images are downsampled to at most 4,096 pixels on the longer side for display.
+**Android** streams video in its original format without transcoding. The app hides files it identifies as incompatible, including TIFF images and images over 128 MiB. HEIF and AVIF support depends on the device. Large images are downsampled to at most 4,096 pixels on the longer side for display.
 
 ## Preferences and languages
 
@@ -220,7 +246,7 @@ Both apps support **English, Portuguese, and Spanish**, with Portuguese as the f
 | Windows cannot find a private network | Check that the trusted Wi-Fi or Ethernet connection has a private IPv4 address and uses the **Private** profile. |
 | Android cannot find the PC | Verify that sharing is active and enter the IP address and port manually. Automatic discovery uses mDNS. Guest Wi-Fi may isolate devices from each other. |
 | A file is missing from the gallery | Clear filters and let the scan finish. Windows skips inaccessible folders and reparse points such as directory junctions. On Android, check the format and size limits above. |
-| A video keeps looping during a slideshow | Press `Shift+T` while the video plays in slideshow mode to turn off repeat for that mode. |
+| A video keeps looping during a slideshow | Press `Shift+T` during a slideshow until **Next item** is selected. |
 | A large folder has blank thumbnails | Scroll to the items and allow time for decoding. Windows loads previews on demand and caches up to 160. Damaged files may have no preview. |
 | A subtitle file is missing from the list | Check its name, size and UTF-8 encoding. For `Film.mp4`, try `Film.en.srt`. Windows can also open a different SRT directly. |
 | The saved subtitles are in the spoken language | Choose the desired language under **Subtitle language**. **Source language** only identifies the input. |

@@ -3,6 +3,7 @@
  xmlns:local="clr-namespace:MidiaViewer" xmlns:wp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
  Title="MidiaViewer" Icon="/MidiaViewer;component/Assets/MidiaViewer.ico" Width="1140" Height="720" MinWidth="740" MinHeight="490" WindowStartupLocation="CenterScreen"
  Background="#070B10" Foreground="White" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+  <Grid x:Name="Viewport">
   <vlc:VideoView x:Name="Surface">
     <Grid x:Name="Stage" Background="#01000000" TextElement.Foreground="White" TextElement.FontFamily="Segoe UI" TextElement.FontSize="14"
      ClipToBounds="True" AllowDrop="True" Focusable="True" Drop="Dropped" PreviewDragOver="DragCheck"
@@ -42,6 +43,9 @@
           <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#C8000610"/><GradientStop Color="#88000610" Offset=".62"/><GradientStop Color="#00000610" Offset="1"/></LinearGradientBrush></Grid.Background>
           <DockPanel VerticalAlignment="Top" Margin="15,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Tag="mosaic" Style="{StaticResource Icon}" ToolTip="{local:Tr mosaic_hint}" AutomationProperties.Name="{local:Tr mosaic}">
+                <Path Fill="White" Data="M0,0 H7 V10 H0 Z M10,0 H18 V6 H10 Z M0,13 H7 V18 H0 Z M10,9 H18 V18 H10 Z"/>
+              </Button>
               <Button Tag="wifi" x:Name="WifiBtn" Style="{StaticResource Icon}" Content="&#xE701;"
                       ToolTip="{local:Tr share_over_wi_fi}" AutomationProperties.Name="{local:Tr share_over_wi_fi}"/>
               <Button x:Name="PlaylistBtn" Tag="playlist" ToolTip="{local:Tr playlist_shift_g}" AutomationProperties.Name="{local:Tr playlist}" Padding="9,4">
@@ -76,14 +80,7 @@
               <Button x:Name="FlipY" Tag="vertical" Content="{local:Tr flip_label}" ToolTip="{local:Tr flip_vertically_x}"/>
             </StackPanel>
             <StackPanel x:Name="VideoTools" Orientation="Horizontal">
-              <Button x:Name="LoopBtn" Tag="loop" ToolTip="{local:Tr repeat_video_shift_t}" AutomationProperties.Name="{local:Tr repeat_video}">
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="{local:Tr repeat_video}"/>
-                  <Border x:Name="LoopTrack" CornerRadius="8" Height="16" Width="28" Margin="9,0,0,0">
-                    <Ellipse x:Name="LoopDot" Width="12" Height="12" Margin="2"/>
-                  </Border>
-                </StackPanel>
-              </Button>
+              <Button x:Name="LoopBtn" Tag="endMenu" Style="{StaticResource MenuButton}" AutomationProperties.Name="{local:Tr end_title}"/>
               <Button x:Name="AudioBtn" Tag="audioMenu" Style="{StaticResource MenuButton}" Content="{local:Tr audio}" ToolTip="{local:Tr audio_track_ctrl_x}"/>
               <Button x:Name="SubtitleBtn" Tag="subMenu" Style="{StaticResource MenuButton}" Content="{local:Tr subtitles}" ToolTip="{local:Tr subtitle_track_ctrl_z}"/>
               <Button x:Name="Speed" Tag="speedMenu" Style="{StaticResource MenuButton}" Content="1×" ToolTip="{local:Tr speed_3_4}"/>
@@ -232,4 +229,5 @@
       </TextBlock>
     </Grid>
   </vlc:VideoView>
+  </Grid>
 </Window>

@@ -37,6 +37,19 @@ public partial class MainWindow
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         bool shift = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
         if (key == Key.System) return;
+        if (mosaic != null)
+        {
+            if (!e.IsRepeat)
+            {
+                if (key is Key.Escape or Key.M) ExitMosaic();
+                else if (key is Key.F or Key.F11) Fullscreen();
+                else if (key == Key.Space) mosaic.TogglePause();
+                else if (key == Key.C) mosaic.ToggleFit();
+                else if (ctrl && key == Key.W) Close();
+            }
+            e.Handled = true;
+            return;
+        }
         if (Editing)
         {
             if (Guide.IsVisible)
@@ -94,6 +107,7 @@ public partial class MainWindow
             Key.F => shift ? "pin" : "full",
             Key.Escape => "escape",
             Key.G => shift ? "playlist" : "gallery",
+            Key.M => "mosaic",
             Key.B => "side",
             Key.V => "filter",
             Key.I => "info",
@@ -138,7 +152,7 @@ public partial class MainWindow
     void Run(string command)
     {
         Reveal();
-        if (command is "audioMenu" or "subMenu" or "aspectMenu" or "speedMenu")
+        if (command is "endMenu" or "audioMenu" or "subMenu" or "aspectMenu" or "speedMenu")
         {
             ToggleMenu(command);
             return;
@@ -162,6 +176,7 @@ public partial class MainWindow
         {
             case "folder": Choose(true); return;
             case "files": Choose(false); return;
+            case "mosaic": MosaicSheet(); return;
             case "wifi": WifiSheet(); return;
             case "exit": Close(); return;
             case "close": CloseSheet(); return;
@@ -216,6 +231,7 @@ public partial class MainWindow
                 break;
             case "play":
                 if (gallery) OpenTile();
+                else if (heldAtEnd) ShowItem(replay:true);
                 else if (player != null) { paused = !paused; player.SetPause(paused); }
                 else goto case "auto";
                 break;
@@ -227,9 +243,8 @@ public partial class MainWindow
                 break;
             case "loop":
                 if (player == null || gallery) return;
-                if (prefs.Automatic) prefs.RepeatAutomatic = !prefs.RepeatAutomatic;
-                else prefs.RepeatManual = !prefs.RepeatManual;
-                Toast(RepeatVideo ? Ui.Text("repeat_video") : prefs.Automatic ? Ui.Text("play_next_when_finished") : Ui.Text("pause_at_the_start_when_finished"));
+                prefs.CurrentEnd = (VideoEnd)(((int)prefs.CurrentEnd + 1) % 3);
+                Toast(prefs.CurrentEnd.Label());
                 break;
             case "shorter":
             case "longer":
@@ -246,7 +261,7 @@ public partial class MainWindow
             case "right": Pan.X -= 50; ApplyFit(); break;
             case "up": Pan.Y += 50; ApplyFit(); break;
             case "down": Pan.Y -= 50; ApplyFit(); break;
-            case "reset": if (player != null) player.Time = 0; else { ResetView(); prefs.Fit = FitMode.Fit; ApplyFit(); } break;
+            case "reset": if (heldAtEnd) ShowItem(replay:true); else if (player != null) player.Time = 0; else { ResetView(); prefs.Fit = FitMode.Fit; ApplyFit(); } break;
             case "back5": Jump(-5); break;
             case "forward5": Jump(5); break;
             case "back10": Jump(-10); break;

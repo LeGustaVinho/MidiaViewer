@@ -1,6 +1,7 @@
 package br.local.midiaviewer
 
 import android.content.Context
+import androidx.core.net.toUri
 import android.os.Handler
 import android.os.Looper
 import android.view.SurfaceHolder
@@ -10,14 +11,16 @@ import dev.jdtech.mpv.MPVLib
 
 data class Track(val type:String, val id:Int, val label:String)
 
-class Video(private val context: Context, val s:Session, val m:Media) : SurfaceHolder.Callback, MPVLib.EventObserver {
+class Video(private val context: Context, val s:Session, val m:Media, private val onFinished:(() -> Unit)? = null) : SurfaceHolder.Callback, MPVLib.EventObserver {
     private val engine=checkNotNull(MPVLib.create(context))
+    private var descriptor:android.os.ParcelFileDescriptor?=null
     private val main=Handler(Looper.getMainLooper())
     private val generation=s.epoch
     private var active=true
     private var attached=false
     private var opened=false
     private var ended=false
+    private var heldAtEnd=false
     private var shouldPause=true
     var loaded by mutableStateOf(false)
     var error by mutableStateOf(false)
@@ -51,7 +54,16 @@ class Video(private val context: Context, val s:Session, val m:Media) : SurfaceH
         if (!opened) {
             opened=true
             engine.setPropertyBoolean("pause",shouldPause)
-            engine.command(arrayOf("loadfile",s.url(m),"replace"))
+            try {
+                // mpv borrows this descriptor until the player is destroyed.
+                val source=m.localUri?.let {
+                    val file=checkNotNull(context.contentResolver.openFileDescriptor(it.toUri(),"r"))
+                    descriptor=file
+                    "fd://"+file.fd
+                } ?: s.url(m)
+                volume(s.volume)
+                engine.command(arrayOf("loadfile",source,"replace"))
+            } catch (_:Exception) { error=true }
         }
     }
     override fun surfaceChanged(holder:SurfaceHolder,format:Int,w:Int,h:Int) {
@@ -70,6 +82,8 @@ class Video(private val context: Context, val s:Session, val m:Media) : SurfaceH
         engine.removeObserver(this)
         detach()
         engine.destroy()
+        descriptor?.close()
+        descriptor=null
     }
     private fun post(action:()->Unit) {
         main.post { if(active && generation==s.epoch) action() }
@@ -119,6 +133,7 @@ class Video(private val context: Context, val s:Session, val m:Media) : SurfaceH
     }
     fun pause(value:Boolean) {
         shouldPause=value
+        if(active && !value && heldAtEnd) seek(0.0)
         if(active)engine.setPropertyBoolean("pause",value)
     }
     fun speed(value:Double){if(active)engine.setPropertyDouble("speed",value)}
@@ -134,6 +149,7 @@ class Video(private val context: Context, val s:Session, val m:Media) : SurfaceH
     }
     fun seek(seconds:Double) {
         if (!active || !loaded) return
+        heldAtEnd=false
         pos=seconds.coerceIn(0.0,duration)
         engine.command(arrayOf("seek",pos.toString(),"absolute+exact"))
         s.resume=pos
@@ -152,9 +168,15 @@ class Video(private val context: Context, val s:Session, val m:Media) : SurfaceH
         if (end && !ended && !s.paused && s.panel=="") {
             ended=true
             when {
-                s.loop -> {seek(0.0);pause(false)}
-                s.auto -> s.move(1)
-                else -> {seek(0.0);s.paused=true;pause(true)}
+                onFinished!=null -> onFinished.invoke()
+                s.currentEnd==VideoEnd.REPEAT -> {seek(0.0);pause(false)}
+                s.currentEnd==VideoEnd.NEXT -> s.move(1)
+                else -> {
+                    // keep-open leaves mpv on the final decoded frame until the user seeks or plays.
+                    heldAtEnd=true
+                    s.paused=true
+                    pause(true)
+                }
             }
         }
         if(!end)ended=false

@@ -70,7 +70,6 @@
     <string name="portrait">Vertical</string>
     <string name="previous">Anterior</string>
     <string name="repeat_video">Repetir vídeo</string>
-    <string name="repeat_video_in_slideshow">Repetir vídeo en la presentación</string>
     <string name="reset">Restablecer</string>
     <string name="reshuffle">Volver a mezclar</string>
     <string name="rotate_90_degrees">Girar 90 grados</string>
@@ -105,7 +104,6 @@
     <string name="video_label">Vídeo</string>
     <string name="videos">Vídeos</string>
     <string name="volume">Volumen</string>
-    <string name="when_a_video_ends_playback_advances_if">Al terminar un vídeo, la lista avanza si la repetición está desactivada.</string>
     <string name="width_px">Ancho (px)</string>
     <string name="cap_create">Generar o traducir</string>
     <string name="cap_source">Origen del subtítulo</string>
@@ -154,4 +152,17 @@
     <string name="cap_reviewer">Revisión y traducción</string>
     <string name="cap_deepseek_info">DeepSeek R1 8B local. Usa Whisper Large V3 para el audio. Hasta 8,1 GB en el primer uso.</string>
     <string name="cap_deepseek_download">Descargando DeepSeek R1 8B · 5 GB</string>
+    <string name="mosaic">Mosaico</string>
+    <string name="mosaic_count">Archivos simultáneos</string>
+    <string name="mosaic_range">Elige un número de 2 a %1$d. La cuadrícula se adapta a los archivos disponibles.</string>
+    <string name="mosaic_mute">Silenciar o activar sonido</string>
+    <string name="phone">Teléfono</string>
+    <string name="open_folder">Abrir carpeta del teléfono</string>
+    <string name="folder_error">No se pudo leer la carpeta.</string>
+    <string name="remove_folder">Quitar carpeta de la lista</string>
+    <string name="add_pc">Añadir PC</string>
+    <string name="remove_pc">Desconectar PC</string>
+    <string name="end_title">Al terminar el vídeo</string>
+    <string name="end_hold">Mantener el último fotograma</string>
+    <string name="end_next">Siguiente archivo</string>
 </resources>

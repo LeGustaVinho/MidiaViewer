@@ -11,7 +11,7 @@ public partial class MainWindow
 {
     Player? player;
     bool paused, ready, seeking, resumeVideo;
-    bool RepeatVideo => prefs.Automatic ? prefs.RepeatAutomatic : prefs.RepeatManual;
+    bool heldAtEnd;
     int? selectedAudio, selectedSub;
     int angle;
     double zoom = 1, flipX = 1, flipY = 1;
@@ -23,7 +23,7 @@ public partial class MainWindow
         display?.Cancel();
         display?.Dispose();
         display = null;
-        ready = seeking = paused = resumeVideo = false;
+        ready = seeking = paused = resumeVideo = heldAtEnd = false;
         if (player is { } p)
         {
             player = null;
@@ -35,18 +35,17 @@ public partial class MainWindow
         Photo.Source = null;
         ResetView();
     }
-    async void ShowItem(bool replay = false, bool startPaused = false)
+    async void ShowItem(bool replay = false)
     {
         if (Current is not { } item || closing) return;
         StopItem();
         if (!replay) selectedAudio = selectedSub = null;
-        paused = startPaused;
         var ct = (display = new CancellationTokenSource()).Token;
         Tiles.SelectedIndex = order.Current;
         if (Tiles.IsVisible) Tiles.ScrollIntoView(item);
         CanvasView.Visibility = ShowIf(!item.Video);
         Refresh();
-        Reveal();
+        // Input and library changes reveal the HUD. Playback events preserve its idle timer.
         try
         {
             if (item.Video) PlayVideo(item, ct);
@@ -87,9 +86,16 @@ public partial class MainWindow
     }
     void VideoEnded()
     {
-        if (gallery || Editing) { resumeVideo = true; return; }
-        if (!RepeatVideo && prefs.Automatic) Advance(1);
-        else ShowItem(replay: true, startPaused: !RepeatVideo);
+        if (mosaic != null || gallery || Editing) { resumeVideo = true; return; }
+        switch (prefs.CurrentEnd)
+        {
+            case VideoEnd.Next: Advance(1); break;
+            case VideoEnd.Repeat: ShowItem(replay: true); break;
+            case VideoEnd.Hold:
+                heldAtEnd = paused = true;
+                Refresh();
+                break;
+        }
     }
     void PlayVideo(Entry item, CancellationToken ct)
     {
@@ -103,6 +109,11 @@ public partial class MainWindow
             if (!ct.IsCancellationRequested)
                 Dispatcher.InvokeAsync(() => { if (!ct.IsCancellationRequested && player == p) action(); });
         }
+        // VLC pauses at EOF with the decoded frame still attached. Ignore explicit UI pauses.
+        p.Paused += (_, _) => Post(() =>
+        {
+            if (!paused && !resumeVideo && p.State == VLCState.Paused) VideoEnded();
+        });
         p.EndReached += (_, _) => Post(VideoEnded);
         p.EncounteredError += (_, _) => Post(Failed);
         p.Playing += (_, _) => Post(() =>
@@ -118,7 +129,7 @@ public partial class MainWindow
                 if (menu is "audioMenu" or "subMenu") PopulateMenu();
                 ApplyFit();
             }
-            if (gallery || Editing || paused)
+            if (mosaic != null || gallery || Editing || paused)
             {
                 if (!paused) resumeVideo = true;
                 p.SetPause(true);
@@ -126,13 +137,14 @@ public partial class MainWindow
         });
         p.Vout += (_, e) => { if (e.Count > 0) Post(ApplyFit); };
         using var media = new Media(vlc, item.Path, FromType.FromPath);
+        media.AddOption(":play-and-pause");
         if (prefs.Muted) p.Mute = true;
         if (!p.Play(media)) Failed();
     }
     void StartSlide()
     {
         slide.Stop();
-        if (!ready || player != null || gallery || Editing || MenuOpen || !prefs.Automatic || waiting || closing) return;
+        if (!ready || player != null || mosaic != null || gallery || Editing || MenuOpen || !prefs.Automatic || waiting || closing) return;
         slide.Interval = TimeSpan.FromSeconds(prefs.Seconds);
         slide.Start();
     }
@@ -143,7 +155,7 @@ public partial class MainWindow
     }
     void ResumeFromGrid()
     {
-        if (gallery || Editing || closing) return;
+        if (mosaic != null || gallery || Editing || closing) return;
         if (player != null && resumeVideo)
         {
             resumeVideo = false;
@@ -235,6 +247,7 @@ public partial class MainWindow
     void Jump(int seconds)
     {
         if (player is not { IsSeekable: true } p) return;
+        heldAtEnd = false;
         p.Time = Math.Clamp(p.Time + seconds * 1000L, 0, Math.Max(0, p.Length - 1));
     }
     void Volume(int change)
